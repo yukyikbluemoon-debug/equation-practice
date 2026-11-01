@@ -122,6 +122,10 @@ sub{top:.35em;margin-left:.05em}
 .frac .n{border-bottom:.07em solid currentColor;padding:0 .22em .06em}
 .frac .d{padding:.06em .22em 0}
 sup .frac,sub .frac{font-size:1.15em}
+/* เลขชี้กำลังที่เป็นเศษส่วน (อาจมีเครื่องหมายลบนำหน้า): จัดทั้งก้อนเป็นตัวยกเดียว ลบอยู่ระดับเส้นเศษส่วน ยกสูงพ้นบรรทัด */
+sup:has(.frac){display:inline-flex;align-items:center;gap:.06em;top:-1.05em;font-size:.6em;margin-left:.08em}
+sup:has(.frac) .frac{font-size:1em;margin:0}
+.steps .m,.final .m{line-height:1.7}
 .rad{display:inline-flex;align-items:stretch}
 .rad .sign{font-size:1.1em;line-height:1}
 .rad .rb{border-top:.07em solid currentColor;padding:0 .15em;margin-left:-.05em;margin-top:.08em}
@@ -149,7 +153,7 @@ sup .frac,sub .frac{font-size:1.15em}
   display:grid;place-items:center;
 }
 .steps p{margin:0}
-.blk{display:block;font-size:1.25rem;padding:6px 0 0;overflow-x:auto}
+.blk{display:block;font-size:1.25rem;padding:.7em 0 0;overflow-x:auto}
 .final{font-family:var(--f-ui);font-weight:600;color:var(--ok);padding-top:4px}
 .final .m{font-size:1.2em}
 .savebar{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
@@ -944,7 +948,7 @@ g.powRat = function (rng, o) {
     hint: `เขียน ${Bv} ให้อยู่ในรูป ${r} ยกกำลัง ${n} แล้วคูณเลขชี้กำลังเข้าด้วยกัน`,
     steps: [
       [`เขียน ${Bv} ในรูปกำลังของ ${r}`, M(`${Bv} = ${r}${sup(n)}`)],
-      ['เลขยกกำลังซ้อน ให้คูณเลขชี้กำลัง', M(`(${r}${sup(n)})${sup(expHtml)} = ${r}${sup(`${n} × ${neg ? '(' + expHtml + ')' : expHtml}`)} = ${r}${sup(nn(e))}`)],
+      ['เลขยกกำลังซ้อน ให้คูณเลขชี้กำลัง' + (neg ? ` เครื่องหมายลบเป็นของเลขชี้กำลัง ต้องคูณเข้าไปด้วย ${n} × (${MINUS}${p}/${n}) = ${MINUS}${p}` : ''), M(`(${r}${sup(n)})${sup(expHtml)} = ${r}${sup(`${n} × ${neg ? '(' + expHtml + ')' : expHtml}`)} = ${r}${sup(nn(e))}`)],
       neg ? ['เลขชี้กำลังติดลบ ให้กลับเป็นส่วน', M(`${r}${sup(nn(e))} = ${frac(1, `${r}${sup(p)}`)} = ${frac(1, r ** p)}`)]
         : ['คำนวณค่า', M(`${r}${sup(p)} = ${r ** p}`)]
     ],
