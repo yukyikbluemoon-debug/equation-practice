@@ -18,6 +18,7 @@ body{margin:0}
   --accent:#0C7C86; --accent-soft:#D9EFF0; --on-accent:#FFFFFF;
   --ok:#157A3C; --ok-soft:#DBF2E2; --bad:#B93027; --bad-soft:#FBE3E0;
   --mach:#E8892B; --mach-d:#B65E0C; --load:#3F7FD6; --load-d:#1F4F9E; --force:#D6284A; --wood:#B9824F; --wood-d:#7A4F28; --rope:#9A7B4F;
+  --warn-bg:#C62828; --warn-fg:#FFFFFF;
   --f-ui:'Prompt','Sarabun',system-ui,sans-serif;
   --f-body:'Sarabun','Prompt',system-ui,sans-serif;
   --f-math:'STIX Two Text','Times New Roman',Georgia,serif;
@@ -28,6 +29,7 @@ body{margin:0}
     --accent:#4FC3CB; --accent-soft:#12303A; --on-accent:#05141A;
     --ok:#62D68C; --ok-soft:#133323; --bad:#FF8F85; --bad-soft:#3B1C1E; color-scheme:dark;
     --mach:#F0A04B; --mach-d:#C77A24; --load:#5B93E6; --load-d:#9CC0F5; --force:#FF7A92; --wood:#9A6B3F; --wood-d:#C99A6B; --rope:#C4A576;
+    --warn-bg:#D1362B; --warn-fg:#FFFFFF;
   }
   :root:not([data-theme="light"]) .app[data-level="high"]{--accent:#93A2FF;--accent-soft:#1D2548;--on-accent:#0A0F2B}
 }
@@ -36,6 +38,7 @@ body{margin:0}
   --accent:#4FC3CB; --accent-soft:#12303A; --on-accent:#05141A;
   --ok:#62D68C; --ok-soft:#133323; --bad:#FF8F85; --bad-soft:#3B1C1E; color-scheme:dark;
     --mach:#F0A04B; --mach-d:#C77A24; --load:#5B93E6; --load-d:#9CC0F5; --force:#FF7A92; --wood:#9A6B3F; --wood-d:#C99A6B; --rope:#C4A576;
+    --warn-bg:#D1362B; --warn-fg:#FFFFFF;
 }
 :root[data-theme="dark"] .app[data-level="high"]{--accent:#93A2FF;--accent-soft:#1D2548;--on-accent:#0A0F2B}
 .app[data-level="high"]{--accent:#3347D0;--accent-soft:#E2E6FB;--on-accent:#FFFFFF}
@@ -165,7 +168,8 @@ sup .frac,sub .frac{font-size:1.15em}
 .score-big small{font-size:2rem;color:var(--muted);font-weight:400}
 .score-row span{font-family:var(--f-ui);color:var(--muted)}
 .marks{display:flex;gap:8px}
-.mark{flex:1;height:48px;border-radius:8px;display:flex;align-items:center;justify-content:center;gap:6px;font-family:var(--f-ui);font-weight:600;border:1.5px solid}
+.mark{flex:1;min-width:0;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 0;font-family:var(--f-ui);font-weight:600;border:1.5px solid}
+.mark .mk{display:flex;align-items:center;gap:6px;font-size:1.05rem}
 .mark small{font-weight:500;font-size:.75rem;opacity:.8}
 .mark.ok{background:var(--ok-soft);color:var(--ok);border-color:var(--ok)}
 .mark.miss{background:var(--bad-soft);color:var(--bad);border-color:var(--bad)}
@@ -228,6 +232,21 @@ sup .frac,sub .frac{font-size:1.15em}
 .sv-f-fo{fill:var(--force)}
 .sv-s-lo{stroke:var(--load-d);stroke-width:4;stroke-linecap:round}
 .sv-f-lo{fill:var(--load-d)}
+
+/* กันการเดา: ข้อฝึก ใบคะแนน ป้ายเตือน */
+.dot.pend{border-style:dashed}
+.topic.neutral{background:var(--paper);color:var(--muted);border:1px solid var(--line)}
+.note.strong{color:var(--ink);font-weight:500;background:var(--accent-soft);border-radius:8px;padding:8px 12px}
+.card.wrongcard{border-color:var(--bad)}
+.card.practice{border-color:var(--accent);border-width:2px}
+.mark .sec{font-family:var(--f-math);font-size:.82rem;font-weight:400;font-variant-numeric:tabular-nums;opacity:.9}
+.mark .sec.quick{font-weight:700;opacity:1;text-decoration:underline wavy;text-underline-offset:3px}
+.verdict{text-align:center;font-family:var(--f-ui);font-weight:600;font-size:1.02rem;padding:9px 10px;border-radius:10px;border:2px solid}
+.verdict.ok{background:var(--ok-soft);color:var(--ok);border-color:var(--ok)}
+.verdict.bad{background:var(--bad-soft);color:var(--bad);border-color:var(--bad)}
+.alert{background:var(--warn-bg);color:var(--warn-fg);padding:12px 16px;display:flex;flex-direction:column;gap:2px;font-size:1rem;line-height:1.4}
+.alert .alert-t{font-family:var(--f-ui);font-weight:600;font-size:1.45rem;letter-spacing:.01em}
+.alert b{font-size:1.15em}
 
 </style>
 </head>
@@ -1465,8 +1484,30 @@ function makeSet(grade, dateStr, setNo) {
   return { code, grade, level: GRADES[grade].level, questions: qs };
 }
 
+/* ข้อฝึก: โจทย์แบบเดียวกับข้อที่ตอบผิด (แม่แบบเดิม ระดับเดิม) แต่ตัวเลขใหม่ ผลลัพธ์ขึ้นกับ seed จึงได้ชุดเดิมเสมอ
+   คืนค่า null ถ้าหาแม่แบบไม่เจอ */
+function makeSimilar(grade, q, seed) {
+  let entry = null;
+  if (grade === 7) {
+    const m = MACHINES.find(x => x[1] === q.bid);
+    if (m) entry = { f: r => g[m[0]](r) };
+  } else {
+    entry = (POOLS[grade][q.tier] || []).find(x => x.bid === q.bid) || null;
+  }
+  if (!entry) return null;
+  const rng = E.makeRng(seed);
+  for (let t = 0; t < 30; t++) {
+    const cand = makeQuestion(rng, entry);
+    // ต้องต่างทั้งโจทย์และคำตอบ ไม่เช่นนั้นเด็กลอกคำตอบจากวิธีทำของข้อเดิมมาตอบได้
+    const sameAns = cand && cand.ans.length === q.ans.length && cand.ans.every(a => q.ans.some(b => E.eq(a, b)));
+    if (cand && cand.eq !== q.eq && !sameAns) { cand.bid = q.bid; cand.tier = q.tier; return cand; }
+  }
+  return null;
+}
+
 E.GRADES = GRADES;
 E.makeSet = makeSet;
+E.makeSimilar = makeSimilar;
 })(globalThis);
 
 /* app.js — หน้าจอ: หน้าแรก > ทำโจทย์ > ใบคะแนน
@@ -1476,6 +1517,13 @@ E.makeSet = makeSet;
 const EQ = globalThis.EQ;
 const $ = s => document.querySelector(s);
 const KEY = 'eqpractice.v1';
+
+/* ---------- ค่าที่ปรับได้ ---------- */
+const FAST_SEC = { def: 20, 7: 30 };   // เวลาเฉลี่ยต่อข้อ (วินาที) ที่ต่ำกว่านี้ใบคะแนนจะขึ้นป้ายเตือน "ทำเร็วผิดปกติ"
+const PASS_AT = { def: 4, 7: 5 };      // คะแนนขั้นต่ำที่ถือว่าผ่าน (ชุด 5 ข้อ ต้องได้ 4, ชุดเครื่องกล 6 ข้อ ต้องได้ 5)
+const PRAC_TRIES = 3;                  // ตอบข้อฝึกผิดกี่ครั้งแล้วเปลี่ยนโจทย์ฝึกใหม่
+const fastSec = g => FAST_SEC[g] || FAST_SEC.def;
+const passAt = g => PASS_AT[g] || PASS_AT.def;
 
 /* ---------- ที่เก็บข้อมูล ---------- */
 const DEF = () => ({ name: '', grade: 1, current: null, last: null, history: [] });
@@ -1501,8 +1549,8 @@ const parseCode = code => { const m = /^([1-7])-(\d{8})-(\d{1,3})$/.exec(code ||
 const dateOfCode = p => new Date(+p.date.slice(0, 4), +p.date.slice(4, 6) - 1, +p.date.slice(6, 8));
 
 /* ---------- สถานะชั่วคราว ---------- */
-const S = { view: 'home', fb: {}, confirmDiscard: false, savedAt: null, sysKb: false, reviewOpen: false, codeMsg: '', error: '' };
-let tickStart = null, saveTimer = null, setCache = null, toastTimer = null;
+const S = { view: 'home', fb: {}, fbp: {}, confirmDiscard: false, savedAt: null, sysKb: false, reviewOpen: false, codeMsg: '', error: '' };
+let tickStart = null, saveTimer = null, setCache = null, toastTimer = null, pracCache = {};
 
 function getSet(c) {
   if (!setCache || setCache.code !== c.code) {
@@ -1518,11 +1566,35 @@ function nextNo(grade) {
   return mx + 1;
 }
 
+/* ---------- ข้อฝึก: ตอบผิดครั้งแรก ต้องทำโจทย์แบบเดียวกัน (ตัวเลขใหม่) ให้ถูกก่อนไปต่อ ไม่นับคะแนน ---------- */
+function ensurePrac(c, i) {
+  c.prac = c.prac || {};
+  const r = c.res[i];
+  if (r && !r.ok && !c.prac[i]) c.prac[i] = { n: 1, tries: 0, input: '', solved: false, open: {} };
+  return c.prac[i] || null;
+}
+function pracQ(c, i) {
+  const p = c.prac[i], k = c.code + '|' + i + '|' + p.n;
+  if (!(k in pracCache)) pracCache[k] = EQ.makeSimilar(c.grade, getSet(c).questions[i], `${c.code}-p${i}-${p.n}`);
+  return pracCache[k];
+}
+function inPrac(c, i) {
+  const p = ensurePrac(c, i);
+  if (!p || p.solved) return false;
+  if (!pracQ(c, i)) { p.solved = true; return false; }   // หาแม่แบบไม่เจอ ข้ามข้อฝึก
+  return true;
+}
+const pendingPrac = c => Object.keys(c.res).filter(i => inPrac(c, +i)).length;
+const setInput = (c, val) => { if (inPrac(c, c.qi)) c.prac[c.qi].input = val; else c.inputs[c.qi] = val; };
+
 /* ---------- เวลาที่ใช้ทำจริง (นับเฉพาะตอนเปิดหน้านี้อยู่) ---------- */
 function flushTick() {
   if (tickStart !== null && DB.current) {
     const now = Date.now();
-    DB.current.activeMs += Math.min(now - tickStart, 3 * 60 * 1000);
+    const d = Math.min(now - tickStart, 3 * 60 * 1000), c = DB.current;
+    c.activeMs += d;
+    c.qms = c.qms || {};
+    c.qms[c.qi] = (c.qms[c.qi] || 0) + d;
     tickStart = now;
   }
 }
@@ -1545,9 +1617,9 @@ function toast(msg) {
 function startSet(code) {
   const p = parseCode(code);
   try { setCache = EQ.makeSet(p.grade, p.date, p.no); } catch (e) { S.error = 'สร้างชุดโจทย์ไม่สำเร็จ ลองกดอีกครั้ง'; render(); return; }
-  DB.current = { code, grade: p.grade, startedAt: Date.now(), activeMs: 0, qi: 0, total: setCache.questions.length, inputs: {}, res: {}, open: {} };
+  DB.current = { code, grade: p.grade, startedAt: Date.now(), activeMs: 0, qi: 0, total: setCache.questions.length, inputs: {}, res: {}, open: {}, qms: {}, prac: {} };
   DB.grade = p.grade;
-  S.fb = {}; S.view = 'quiz'; S.error = '';
+  S.fb = {}; S.fbp = {}; pracCache = {}; S.view = 'quiz'; S.error = '';
   tickStart = Date.now();
   persist(); render();
 }
@@ -1558,12 +1630,18 @@ function finish() {
   const firsts = set.questions.map((_, i) => (c.res[i] ? c.res[i].first : ''));
   const score = marks.filter(Boolean).length;
   const finishedAt = Date.now();
+  const msList = set.questions.map((_, i) => (c.res[i] && c.res[i].ms) || 0);
+  const secs = msList.map(m => Math.round(m / 1000));
+  const avgMs = msList.reduce((a, b) => a + b, 0) / msList.length;
+  const thr = fastSec(c.grade), need = passAt(c.grade);
+  const fast = avgMs / 1000 < thr, pass = score >= need;
   DB.last = {
     code: c.code, grade: c.grade, name: DB.name, startedAt: c.startedAt, finishedAt,
     activeMs: c.activeMs, marks, firsts, score, total: set.questions.length,
-    topics: Array.from(new Set(set.questions.map(q => q.topic)))
+    topics: Array.from(new Set(set.questions.map(q => q.topic))),
+    secs, avgSec: Math.round(avgMs / 1000), thr, fast, need, pass
   };
-  DB.history.unshift({ code: c.code, grade: c.grade, name: DB.name, finishedAt, score, total: set.questions.length });
+  DB.history.unshift({ code: c.code, grade: c.grade, name: DB.name, finishedAt, score, total: set.questions.length, pass, fast });
   DB.history = DB.history.slice(0, 60);
   DB.current = null; tickStart = null;
   S.view = 'result'; S.reviewOpen = false;
@@ -1602,10 +1680,10 @@ function homeHTML() {
     </section>`;
   }
   const last = DB.last
-    ? `<button class="btn" data-act="last">ดูใบคะแนนล่าสุด · ${G[DB.last.grade].name} · ${DB.last.score}/${DB.last.total}</button>` : '';
+    ? `<button class="btn" data-act="last">ดูใบคะแนนล่าสุด · ${G[DB.last.grade].name} · ${DB.last.score}/${DB.last.total}${DB.last.pass === false ? ' · ไม่ผ่าน' : ''}${DB.last.fast ? ' · ⚠ ทำเร็ว' : ''}</button>` : '';
   const hist = DB.history.length
     ? `<details><summary>ประวัติที่ผ่านมา (${DB.history.length})</summary><div class="inner"><ul class="hist">${
-      DB.history.slice(0, 12).map(h => `<li><span>${thShort(new Date(h.finishedAt))} · ${G[h.grade].name}</span><b>${h.score}/${h.total}</b></li>`).join('')
+      DB.history.slice(0, 12).map(h => `<li><span>${thShort(new Date(h.finishedAt))} · ${G[h.grade].name}</span><b>${h.score}/${h.total}${h.pass === false ? ' ไม่ผ่าน' : ''}${h.fast ? ' ⚠' : ''}</b></li>`).join('')
     }</ul></div></details>` : '';
   const codeBox = c ? '' : `<details><summary>เปิดชุดโจทย์จากรหัส</summary><div class="inner">
       <p class="small">ใส่รหัสที่อยู่ท้ายใบคะแนน เช่น 2-20261025-1 จะได้โจทย์ชุดเดียวกับที่เด็กทำ</p>
@@ -1617,16 +1695,38 @@ function homeHTML() {
     <p class="small">ถ้าเปิดลิงก์จากแอป LINE แล้วข้อมูลที่บันทึกหาย ให้เปิดลิงก์ด้วย Chrome หรือ Safari แทน ข้อมูลเก็บอยู่ในเครื่องนี้เท่านั้น</p>`;
 }
 
+const KEYS = (() => {
+  const key = (v, lab, cls) => `<button type="button" class="key ${cls || ''}" data-act="key" data-v="${v}" aria-label="${lab || v}">${v === 'del' ? '⌫' : v}</button>`;
+  const names = { del: 'ลบ', '-': 'เครื่องหมายลบ', '/': 'เครื่องหมายเศษส่วน', ',': 'จุลภาค คั่นคำตอบ', '.': 'จุดทศนิยม' };
+  return ['7', '8', '9', 'del', '4', '5', '6', '-', '1', '2', '3', '/', '0', '.', ','].map(v =>
+    key(v, names[v] || v, v === 'del' || v === '-' || v === '/' ? 'fn' : '')).join('') +
+    '<button type="button" class="key fn" data-act="clear" aria-label="ล้างคำตอบ">ล้าง</button>';
+})();
+const boardOf = q => q.kind === 'machine' ? `<div class="board fig">${q.eq}</div>` : `<div class="board"><div class="eq">${q.eq}</div></div>`;
+const stepsOf = q => `<ol class="steps">${q.steps.map(s => `<li><p>${s[0]}</p>${s[1] || ''}</li>`).join('')}</ol>
+  <p class="final">คำตอบ <span class="m">${q.pre} ${EQ.ansHtml(q)}</span>${q.unit ? ' ' + q.unit : ''}</p>`;
+function inputBlock(q, val) {
+  const multi = q.ans.length > 1;
+  return `<form id="form" autocomplete="off">
+      <div class="field"><label for="ans">${q.pre}</label>
+        <input id="ans" type="text" ${S.sysKb ? '' : 'inputmode="none"'} autocapitalize="off" spellcheck="false" enterkeyhint="done" value="${esc(val)}">${q.unit ? `<span class="unit">${q.unit}</span>` : ''}</div>
+    </form>
+    <div class="pad">${KEYS}</div>
+    <p class="note">พิมพ์เศษส่วนด้วย / เช่น 3/4${multi ? ` · ข้อนี้มี ${q.ans.length} คำตอบ คั่นด้วยเครื่องหมาย ,` : ''}
+      · <button type="button" class="linkbtn" data-act="syskb">${S.sysKb ? 'ใช้แป้นตัวเลขในหน้านี้' : 'ใช้คีย์บอร์ดของเครื่อง'}</button></p>
+    <button type="submit" form="form" class="btn primary big">ตรวจคำตอบ</button>`;
+}
+const hintLabel = (lvl, n) => (lvl === 0 ? 'คำใบ้' : lvl < n ? 'คำใบ้เพิ่ม' : 'ซ่อนคำใบ้');
+const hintBoxes = (q, lvl) => (q.hints || [q.hint]).slice(0, lvl).map(h => `<div class="box"><p>${h}</p></div>`).join('');
+
 function quizHTML() {
   const c = DB.current, set = getSet(c), i = c.qi, q = set.questions[i];
   const G = EQ.GRADES, N = set.questions.length, open = c.open[i] || {}, res = c.res[i];
-  const doneAll = Object.keys(c.res).length === N;
-  const multi = q.ans.length > 1;
+  const practicing = inPrac(c, i), prac = c.prac && c.prac[i];
+  const pend = pendingPrac(c), answered = Object.keys(c.res).length;
+  const doneAll = answered === N && pend === 0;
   const hs = q.hints || [q.hint];
   const hl = typeof open.hint === 'number' ? open.hint : (open.hint ? 1 : 0);
-  const board = q.kind === 'machine'
-    ? `<div class="board fig">${q.eq}</div>`
-    : `<div class="board"><div class="eq">${q.eq}</div></div>`;
   let lessonHTML = '';
   if (q.lesson) {
     const Ls = q.lesson, lopen = open.learn !== false;
@@ -1642,18 +1742,65 @@ function quizHTML() {
     </section>`;
   }
   const dots = set.questions.map((_, k) => {
-    const r = c.res[k];
-    return `<button type="button" class="dot ${r ? (r.ok ? 'ok' : 'miss') : ''}" data-act="go" data-v="${k}" aria-label="ข้อ ${k + 1}" ${k === i ? 'aria-current="true"' : ''}>${k + 1}</button>`;
+    const r = c.res[k], pk = r && !r.ok && inPrac(c, k);
+    return `<button type="button" class="dot ${r ? (r.ok ? 'ok' : 'miss') : ''}${pk ? ' pend' : ''}" data-act="go" data-v="${k}" aria-label="ข้อ ${k + 1}" ${k === i ? 'aria-current="true"' : ''}>${k + 1}</button>`;
   }).join('');
-  let fb = S.fb[i];
-  if (!fb && res) fb = res.ok ? { t: 'ok', m: 'ข้อนี้ตอบถูกตั้งแต่ครั้งแรก' } : { t: 'bad', m: 'ข้อนี้ตอบผิดในครั้งแรก ไม่ได้คะแนน' };
-  const key = (v, lab, cls) => `<button type="button" class="key ${cls || ''}" data-act="key" data-v="${v}" aria-label="${lab || v}">${v === 'del' ? '⌫' : v}</button>`;
-  const keys = ['7', '8', '9', 'del', '4', '5', '6', '-', '1', '2', '3', '/', '0', '.', ','].map(v =>
-    key(v, v === 'del' ? 'ลบ' : v === '-' ? 'เครื่องหมายลบ' : v === '/' ? 'เครื่องหมายเศษส่วน' : v === ',' ? 'จุลภาค คั่นคำตอบ' : v === '.' ? 'จุดทศนิยม' : v, v === 'del' || v === '-' || v === '/' ? 'fn' : '')
-  ).join('') + '<button type="button" class="key fn" data-act="clear" aria-label="ล้างคำตอบ">ล้าง</button>';
-  const solution = open.sol && res
-    ? `<ol class="steps">${q.steps.map(s => `<li><p>${s[0]}</p>${s[1] || ''}</li>`).join('')}</ol>
-       <p class="final">คำตอบ <span class="m">${q.pre} ${EQ.ansHtml(q)}</span>${q.unit ? ' ' + q.unit : ''}</p>` : '';
+
+  let mainCard;
+  if (!res) {
+    const fb = S.fb[i];
+    mainCard = `<section class="card" id="prob">
+      <div class="meta"><span class="no">ข้อ ${i + 1} <small>/ ${N}</small></span><span class="topic">${q.topic}</span></div>
+      <p class="ask">${q.ask}</p>
+      ${boardOf(q)}
+      ${inputBlock(q, c.inputs[i] || '')}
+      <div class="fb ${fb ? fb.t : ''}" role="status">${fb ? esc(fb.m) : ''}</div>
+      <div class="row">
+        <button class="btn" data-act="hint" aria-expanded="${hl > 0}">${hintLabel(hl, hs.length)}</button>
+        <button class="btn" data-act="sol" disabled>วิธีทำ (ดูได้หลังตรวจ)</button>
+      </div>
+      ${hintBoxes(q, hl)}
+    </section>`;
+  } else if (res.ok) {
+    mainCard = `<section class="card" id="prob">
+      <div class="meta"><span class="no">ข้อ ${i + 1} <small>/ ${N}</small></span><span class="topic">${q.topic}</span></div>
+      <p class="ask">${q.ask}</p>
+      ${boardOf(q)}
+      <div class="fb ok" role="status">ถูกต้อง ตอบถูกตั้งแต่ครั้งแรก ได้ 1 คะแนน</div>
+      <div class="row"><button class="btn" data-act="sol" aria-expanded="${!!open.sol}">${open.sol ? 'ซ่อนวิธีทำ' : 'ดูวิธีทำ'}</button></div>
+      ${open.sol ? stepsOf(q) : ''}
+    </section>`;
+  } else {
+    mainCard = `<section class="card wrongcard" id="prob">
+      <div class="meta"><span class="no">ข้อ ${i + 1} <small>/ ${N}</small></span><span class="topic">${q.topic}</span></div>
+      <p class="ask">${q.ask}</p>
+      ${boardOf(q)}
+      <div class="fb bad" role="status">ตอบผิดในครั้งแรก ไม่ได้คะแนนข้อนี้</div>
+      ${practicing ? '<p class="note strong">อ่านวิธีทำด้านล่าง แล้วทำข้อฝึกที่อยู่ถัดลงไป ตัวเลขใหม่ ต้องตอบถูกจึงไปข้อต่อไปได้</p>' : '<div class="fb ok">ทำข้อฝึกผ่านแล้ว</div>'}
+      ${stepsOf(q)}
+    </section>`;
+  }
+
+  let pracCard = '';
+  if (practicing) {
+    const pq = pracQ(c, i), pl = typeof prac.open.hint === 'number' ? prac.open.hint : 0;
+    const pfb = S.fbp[i], phs = pq.hints || [pq.hint], canSol = prac.tries >= 1;
+    pracCard = `<section class="card practice" id="pracc">
+      <div class="meta"><span class="no">ข้อฝึก <small>ของข้อ ${i + 1}</small></span><span class="topic neutral">ไม่นับคะแนน</span></div>
+      <p class="ask">${pq.ask}</p>
+      ${boardOf(pq)}
+      ${inputBlock(pq, prac.input || '')}
+      <div class="fb ${pfb ? pfb.t : ''}" role="status">${pfb ? esc(pfb.m) : ''}</div>
+      <div class="row">
+        <button class="btn" data-act="phint" aria-expanded="${pl > 0}">${hintLabel(pl, phs.length)}</button>
+        <button class="btn" data-act="psol" aria-expanded="${!!prac.open.sol}" ${canSol ? '' : 'disabled'}>${canSol ? (prac.open.sol ? 'ซ่อนวิธีทำ' : 'ดูวิธีทำ') : 'วิธีทำ (ดูได้หลังตอบผิด 1 ครั้ง)'}</button>
+      </div>
+      ${hintBoxes(pq, pl)}
+      ${canSol && prac.open.sol ? stepsOf(pq) : ''}
+    </section>`;
+  }
+
+  const lockMsg = practicing ? '<p class="note strong">ทำข้อฝึกให้ถูกก่อน จึงไปข้อถัดไปได้</p>' : '';
   return `<div class="topbar">
       <button class="btn quiet" data-act="home">‹ หน้าแรก</button>
       <div class="mid">${G[c.grade].name} · ข้อ ${i + 1} จาก ${N}</div>
@@ -1661,29 +1808,13 @@ function quizHTML() {
     </div>
     <div class="dots" role="group" aria-label="เลือกข้อ">${dots}</div>
     ${lessonHTML}
-    <section class="card" id="prob">
-      <div class="meta"><span class="no">ข้อ ${i + 1} <small>/ ${N}</small></span><span class="topic">${q.topic}</span></div>
-      <p class="ask">${q.ask}</p>
-      ${board}
-      <form id="form" autocomplete="off">
-        <div class="field"><label for="ans">${q.pre}</label>
-          <input id="ans" type="text" ${S.sysKb ? '' : 'inputmode="none"'} autocapitalize="off" spellcheck="false" enterkeyhint="done" value="${esc(c.inputs[i] || '')}">${q.unit ? `<span class="unit">${q.unit}</span>` : ''}</div>
-      </form>
-      <div class="pad">${keys}</div>
-      <p class="note">พิมพ์เศษส่วนด้วย / เช่น 3/4${multi ? ` · ข้อนี้มี ${q.ans.length} คำตอบ คั่นด้วยเครื่องหมาย ,` : ''}
-        · <button type="button" class="linkbtn" data-act="syskb">${S.sysKb ? 'ใช้แป้นตัวเลขในหน้านี้' : 'ใช้คีย์บอร์ดของเครื่อง'}</button></p>
-      <button type="submit" form="form" class="btn primary big">ตรวจคำตอบ</button>
-      <div class="fb ${fb ? fb.t : ''}" role="status">${fb ? esc(fb.m) : ''}</div>
-      <div class="row">
-        <button class="btn" data-act="hint" aria-expanded="${hl > 0}">${hl === 0 ? 'คำใบ้' : hl < hs.length ? 'คำใบ้เพิ่ม' : 'ซ่อนคำใบ้'}</button>
-        <button class="btn" data-act="sol" aria-expanded="${!!open.sol}" ${res ? '' : 'disabled'}>${res ? 'ดูวิธีทำ' : 'วิธีทำ (ดูได้หลังตรวจ)'}</button>
-      </div>
-      ${hs.slice(0, hl).map(h => `<div class="box"><p>${h}</p></div>`).join('')}
-      ${solution}
-    </section>
+    ${mainCard}
+    ${pracCard}
     <div class="savebar"><span class="small" id="savedat">${storageOK ? (S.savedAt ? 'บันทึกล่าสุด ' + hm(S.savedAt) : 'บันทึกอัตโนมัติทุกครั้งที่ตอบ') : 'เบราว์เซอร์นี้เก็บข้อมูลไม่ได้'}</span></div>
-    ${doneAll ? '<button class="btn primary big" data-act="finish">ตอบครบแล้ว ดูใบคะแนน</button>' : `<p class="note">ตอบแล้ว ${Object.keys(c.res).length} จาก ${N} ข้อ ต้องตรวจคำตอบครบทุกข้อจึงจะดูใบคะแนนได้</p>`}
-    <div class="row"><button class="btn" data-act="step" data-v="-1" ${i === 0 ? 'disabled' : ''}>ข้อก่อนหน้า</button><button class="btn" data-act="step" data-v="1" ${i === N - 1 ? 'disabled' : ''}>ข้อถัดไป</button></div>`;
+    ${doneAll ? '<button class="btn primary big" data-act="finish">ตอบครบแล้ว ดูใบคะแนน</button>'
+      : `<p class="note">ตอบแล้ว ${answered} จาก ${N} ข้อ${pend ? ` · ข้อฝึกที่ยังไม่ผ่าน ${pend} ข้อ` : ''} ต้องตอบครบทุกข้อและทำข้อฝึกให้ผ่านจึงจะดูใบคะแนนได้</p>`}
+    ${lockMsg}
+    <div class="row"><button class="btn" data-act="step" data-v="-1" ${i === 0 || practicing ? 'disabled' : ''}>ข้อก่อนหน้า</button><button class="btn" data-act="step" data-v="1" ${i === N - 1 || practicing ? 'disabled' : ''}>ข้อถัดไป</button></div>`;
 }
 
 function resultHTML() {
@@ -1691,7 +1822,16 @@ function resultHTML() {
   if (!L) return '<p>ยังไม่มีใบคะแนน</p><button class="btn" data-act="home">กลับหน้าแรก</button>';
   const st = new Date(L.startedAt), fi = new Date(L.finishedAt);
   const sameDay = ymd(st) === ymd(fi);
-  const marks = L.marks.map((ok, i) => `<div class="mark ${ok ? 'ok' : 'miss'}"><small>${i + 1}</small>${ok ? '✓' : '✗'}</div>`).join('');
+  const hasT = Array.isArray(L.secs);
+  const marks = L.marks.map((ok, i) => {
+    const t = hasT ? L.secs[i] : null, quick = hasT && t < L.thr / 2;
+    return `<div class="mark ${ok ? 'ok' : 'miss'}"><span class="mk"><small>${i + 1}</small>${ok ? '✓' : '✗'}</span>${hasT ? `<span class="sec${quick ? ' quick' : ''}">${t} วิ</span>` : ''}</div>`;
+  }).join('');
+  const alertHTML = L.fast
+    ? `<div class="alert" role="alert"><div class="alert-t">⚠ ทำเร็วผิดปกติ</div><div>ตอบเฉลี่ยข้อละ <b>${L.avgSec} วินาที</b></div><div>ควรใช้ ${L.thr} วินาทีขึ้นไป อาจเป็นการเดาคำตอบ</div></div>` : '';
+  const verdict = L.pass === undefined ? ''
+    : L.pass ? `<div class="verdict ok">✓ ผ่านเกณฑ์ (ต้องได้ ${L.need}/${L.total})</div>`
+      : `<div class="verdict bad">✗ ยังไม่ผ่านเกณฑ์ ต้องได้ ${L.need}/${L.total} ให้ทำชุดใหม่อีกครั้ง</div>`;
   let review = '';
   if (S.reviewOpen) {
     let set = null;
@@ -1707,10 +1847,12 @@ function resultHTML() {
   const n = nextNo(L.grade);
   return `<div class="sheet" id="sheet">
       <div class="sheet-head"><span>ใบคะแนน · ห้องฝึกสมการ</span><span>${thShort(fi)}</span></div>
+      ${alertHTML}
       <div class="sheet-body">
         <div class="who"><div class="grade-badge${L.grade === 7 ? ' long' : ''}">${G[L.grade].name}</div>
           <input class="name-input" id="rname" type="text" maxlength="30" placeholder="พิมพ์ชื่อเล่นตรงนี้" aria-label="ชื่อเล่น" value="${esc(L.name || '')}"></div>
         <div class="score-row"><div class="score-big">${L.score}<small> / ${L.total}</small></div><span>คะแนน</span></div>
+        ${verdict}
         <div class="marks">${marks}</div>
         <dl class="facts" style="margin:0">
           <div><dt>วันที่</dt><dd>${thLong(fi)}</dd></div>
@@ -1723,7 +1865,7 @@ function resultHTML() {
       </div>
     </div>
     <p class="small">แคปหน้าจอส่วนใบคะแนนนี้ส่งให้คุณครูหรือผู้ปกครองได้เลย</p>
-    <div class="row"><button class="btn" data-act="review">${S.reviewOpen ? 'ซ่อนการทบทวน' : 'ทบทวนโจทย์และวิธีทำ'}</button><button class="btn primary" data-act="again">ทำชุดเพิ่ม (ชุดที่ ${n})</button></div>
+    <div class="row"><button class="btn" data-act="review">${S.reviewOpen ? 'ซ่อนการทบทวน' : 'ทบทวนโจทย์และวิธีทำ'}</button><button class="btn primary" data-act="again">${L.pass === false ? 'ทำชุดใหม่' : 'ทำชุดเพิ่ม'} (ชุดที่ ${n})</button></div>
     ${review}
     <button class="btn quiet" data-act="home">‹ กลับหน้าแรก</button>`;
 }
@@ -1747,22 +1889,37 @@ function render() {
 function check() {
   const c = DB.current; if (!c) return;
   flushTick();
-  const q = getSet(c).questions[c.qi], i = c.qi, raw = (c.inputs[i] || '');
-  const j = EQ.judge(q, raw);
+  const i = c.qi, q = getSet(c).questions[i];
+  const practicing = !!c.res[i] && inPrac(c, i);
+  if (c.res[i] && !practicing) return;                 // ข้อที่ตอบแล้วและไม่มีข้อฝึก ไม่รับคำตอบอีก
+  const target = practicing ? pracQ(c, i) : q, p = practicing ? c.prac[i] : null;
+  const raw = practicing ? (p.input || '') : (c.inputs[i] || '');
+  const j = EQ.judge(target, raw);
   let fb;
   if (j.state === 'empty') fb = { t: 'info', m: 'พิมพ์คำตอบก่อน แล้วค่อยกดตรวจ' };
   else if (j.state === 'invalid') fb = { t: 'info', m: 'ใส่เป็นตัวเลขหรือเศษส่วน เช่น 3/4 หรือ -2' };
   else if (j.state === 'count') fb = { t: 'info', m: `ข้อนี้มี ${j.n} คำตอบ ใส่ให้ครบ คั่นด้วยเครื่องหมาย ,` };
-  else if (!c.res[i]) {
-    c.res[i] = { ok: j.state === 'ok', first: raw };
+  else if (!practicing) {
+    // ตอบครั้งแรก: นับคะแนนจากตรงนี้ครั้งเดียว และเก็บเวลาที่ใช้ก่อนตอบข้อนี้
+    c.res[i] = { ok: j.state === 'ok', first: raw, ms: (c.qms && c.qms[i]) || 0 };
     if (j.state === 'ok') fb = { t: 'ok', m: 'ถูกต้อง ได้ 1 คะแนน' };
-    else { fb = { t: 'bad', m: 'ยังไม่ถูก ข้อนี้ไม่ได้คะแนน ดูวิธีทำแล้วลองใหม่ได้ (ไม่นับคะแนนแล้ว)' }; (c.open[i] = c.open[i] || {}).sol = true; }
+    else { ensurePrac(c, i); fb = { t: 'bad', m: 'ตอบผิดในครั้งแรก ไม่ได้คะแนนข้อนี้' }; }
+  } else if (j.state === 'ok') {
+    p.solved = true;
+    S.fbp[i] = { t: 'ok', m: 'ถูกต้อง ผ่านข้อฝึกแล้ว ไปข้อถัดไปได้' };
   } else {
-    fb = j.state === 'ok' ? { t: 'ok', m: 'ถูกแล้ว (คะแนนข้อนี้นับจากครั้งแรกไปแล้ว)' } : { t: 'bad', m: 'ยังไม่ถูก ลองดูวิธีทำอีกครั้ง' };
+    p.tries++;
+    if (p.tries >= PRAC_TRIES) {
+      p.n++; p.tries = 0; p.input = ''; p.open = {};
+      S.fbp[i] = { t: 'bad', m: `ยังไม่ถูกครบ ${PRAC_TRIES} ครั้ง เปลี่ยนโจทย์ฝึกใหม่ให้ ลองอ่านวิธีทำของข้อที่ผิดอีกครั้ง` };
+    } else S.fbp[i] = { t: 'bad', m: `ยังไม่ถูก (ครั้งที่ ${p.tries} จาก ${PRAC_TRIES}) ดูคำใบ้หรือวิธีทำของข้อฝึกได้` };
   }
-  S.fb[i] = fb;
+  if (practicing) { if (j.state === 'empty' || j.state === 'invalid' || j.state === 'count') S.fbp[i] = fb; }
+  else S.fb[i] = fb;
   save(false); render();
-  const inp = $('#ans'); if (inp) { inp.focus({ preventScroll: true }); inp.setSelectionRange(inp.value.length, inp.value.length); }
+  const firstWrong = !practicing && c.res[i] && !c.res[i].ok;
+  if (firstWrong) { const t = $('#prob'); if (t && t.scrollIntoView) t.scrollIntoView({ block: 'start' }); }
+  const inp = $('#ans'); if (inp && !firstWrong) { inp.focus({ preventScroll: true }); inp.setSelectionRange(inp.value.length, inp.value.length); }
 }
 
 /* ---------- เหตุการณ์ ---------- */
@@ -1780,22 +1937,35 @@ document.addEventListener('click', e => {
     case 'last': S.view = 'result'; S.reviewOpen = false; render(); break;
     case 'home': if (c) { save(false); tickStart = null; } S.view = 'home'; S.error = ''; render(); break;
     case 'save': save(true); break;
-    case 'go': c.qi = +v; save(false); render(); break;
-    case 'step': c.qi = Math.max(0, Math.min(getSet(c).questions.length - 1, c.qi + +v)); save(false); render(); break;
+    case 'go':
+      if (inPrac(c, c.qi) && +v !== c.qi) { toast('ทำข้อฝึกให้ถูกก่อน จึงไปข้อถัดไปได้'); break; }
+      c.qi = +v; save(false); render(); break;
+    case 'step':
+      if (inPrac(c, c.qi)) { toast('ทำข้อฝึกให้ถูกก่อน จึงไปข้อถัดไปได้'); break; }
+      c.qi = Math.max(0, Math.min(getSet(c).questions.length - 1, c.qi + +v)); save(false); render(); break;
     case 'key': {
       const inp = $('#ans'); if (!inp) break;
       const a = inp.selectionStart == null ? inp.value.length : inp.selectionStart, z = inp.selectionEnd == null ? a : inp.selectionEnd;
       let val = inp.value, pos;
       if (v === 'del') { if (a !== z) { val = val.slice(0, a) + val.slice(z); pos = a; } else if (a > 0) { val = val.slice(0, a - 1) + val.slice(a); pos = a - 1; } else pos = 0; }
       else { val = val.slice(0, a) + v + val.slice(z); pos = a + 1; }
-      inp.value = val; c.inputs[c.qi] = val; inp.focus({ preventScroll: true }); inp.setSelectionRange(pos, pos); saveSoon(); break;
+      inp.value = val; setInput(c, val); inp.focus({ preventScroll: true }); inp.setSelectionRange(pos, pos); saveSoon(); break;
     }
-    case 'clear': { const inp = $('#ans'); if (inp) { inp.value = ''; c.inputs[c.qi] = ''; inp.focus({ preventScroll: true }); saveSoon(); } break; }
+    case 'clear': { const inp = $('#ans'); if (inp) { inp.value = ''; setInput(c, ''); inp.focus({ preventScroll: true }); saveSoon(); } break; }
     case 'syskb': S.sysKb = !S.sysKb; render(); break;
     case 'hint': {
       const o = c.open[c.qi] = c.open[c.qi] || {}, qq = getSet(c).questions[c.qi], n = (qq.hints || [qq.hint]).length;
       const cur = typeof o.hint === 'number' ? o.hint : (o.hint ? 1 : 0);
       o.hint = cur >= n ? 0 : cur + 1; save(false); render(); break;
+    }
+    case 'phint': {
+      const p = c.prac && c.prac[c.qi]; if (!p) break;
+      const n = (pracQ(c, c.qi).hints || [pracQ(c, c.qi).hint]).length, cur = typeof p.open.hint === 'number' ? p.open.hint : 0;
+      p.open.hint = cur >= n ? 0 : cur + 1; save(false); render(); break;
+    }
+    case 'psol': {
+      const p = c.prac && c.prac[c.qi]; if (!p || p.tries < 1) break;
+      p.open.sol = !p.open.sol; save(false); render(); break;
     }
     case 'learn': { const o = c.open[c.qi] = c.open[c.qi] || {}; o.learn = o.learn === false; save(false); render(); break; }
     case 'learn-done': {
@@ -1820,7 +1990,7 @@ document.addEventListener('submit', e => {
 });
 document.addEventListener('input', e => {
   const t = e.target;
-  if (t.id === 'ans' && DB.current) { DB.current.inputs[DB.current.qi] = t.value; saveSoon(); }
+  if (t.id === 'ans' && DB.current) { setInput(DB.current, t.value); saveSoon(); }
   else if (t.id === 'name') { DB.name = t.value.trim(); persist(); }
   else if (t.id === 'rname' && DB.last) { DB.last.name = t.value.trim(); DB.name = DB.last.name; if (DB.history[0]) DB.history[0].name = DB.last.name; persist(); }
 });
