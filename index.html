@@ -2439,10 +2439,11 @@ function homeHTML() {
         <button class="btn primary big start" data-act="start">${n === 1 ? 'เริ่มทำ' : `ชุดที่ ${n} ของวันนี้`} · ${G[DB.grade].name}</button>`;
     };
     if (par) {
-      main = `<section class="panel"><p class="eyebrow">โหมดผู้ปกครอง เปิดได้ทุกชุด</p>${nameBox}${picker([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13])}${err}</section>`;
+      main = `<section class="panel"><p class="eyebrow">โหมดผู้ปกครอง เปิดได้ทุกชุด</p>
+        <div class="group"><h2>ชั้นของเด็กที่ใช้เครื่องนี้</h2><div class="grades two">${[1, 4].map(t => `<button type="button" class="gbtn" data-act="track" data-v="${t}" aria-pressed="${DB.track === t}">ม.${t}</button>`).join('')}</div></div>${nameBox}${picker([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13])}${err}</section>`;
     } else if (!WEEK[DB.track]) {
       main = `<section class="panel">${nameBox}
-        <div class="group"><h2>หนูเรียนชั้นไหน</h2><div class="grades two">${[1, 4].map(t => `<button type="button" class="gbtn" data-act="track" data-v="${t}">ม.${t}</button>`).join('')}</div></div>${err}</section>`;
+        <div class="group"><h2>หนูเรียนชั้นไหน</h2><div class="grades two">${[1, 4].map(t => `<button type="button" class="gbtn" data-act="track" data-v="${t}">ม.${t}</button>`).join('')}</div><p class="small">เลือกแล้วเปลี่ยนเองไม่ได้ ถ้าเลือกผิดให้บอกผู้ปกครอง</p></div>${err}</section>`;
     } else {
       const dg = dailyOf(DB.track, now), done = dailyDone(now), n = dg ? nextNo(dg) : 0;
       const mon = new Date(now); mon.setDate(now.getDate() - (now.getDay() + 6) % 7);
@@ -2460,8 +2461,7 @@ function homeHTML() {
         ${!dg || done ? `<div class="group"><h2>${dg ? 'ทำชุดเพิ่ม' : 'เลือกวิชา'}</h2>${picker(MORE[DB.track])}</div>`
           : `<p class="note lock">🔒 ชุดอื่นจะเปิดเมื่อผ่านวิชาวันนี้ (หรือทำครบ ${UNLOCK_SETS} ชุดแล้ว)</p>`}
         ${err}</section>
-        <details><summary>ตารางวิชาสัปดาห์นี้</summary><div class="inner"><ul class="week">${week}</ul>
-          <button class="linkbtn" data-act="track" data-v="0">เปลี่ยนชั้นเรียน</button></div></details>`;
+        <details><summary>ตารางวิชาสัปดาห์นี้</summary><div class="inner"><ul class="week">${week}</ul></div></details>`;
     }
   }
   const last = DB.last
@@ -2723,7 +2723,8 @@ document.addEventListener('click', e => {
   if (c) flushTick();
   switch (act) {
     case 'grade': DB.grade = +v; persist(); render(); break;
-    case 'track': DB.track = +v; if (!DB.since) DB.since = ymd(new Date()); S.error = ''; persist(); render(); break;
+    case 'track': if (DB.track && !parentMode()) break;   // เลือกชั้นแล้วเปลี่ยนได้เฉพาะโหมดผู้ปกครอง
+      DB.track = +v; if (!DB.since) DB.since = ymd(new Date()); S.error = ''; persist(); render(); break;
     case 'daily': { const g = dailyOf(DB.track, new Date()); if (g) startSet(`${g}-${ymd(new Date())}-${nextNo(g)}`); break; }
     case 'start': startSet(`${DB.grade}-${ymd(new Date())}-${nextNo(DB.grade)}`); break;
     case 'resume': S.view = 'quiz'; tickStart = Date.now(); render(); break;
