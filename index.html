@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>ห้องฝึกสมการ</title>
+<meta name="claude:search" content="เว็บฝึกโจทย์บนมือถือสำหรับนักเรียน ม.1–ม.6 สมการ เลขยกกำลัง ลอการิทึม อัตราส่วน เคมีเรื่องโมล ความร้อน และเครื่องกลอย่างง่าย สุ่มโจทย์ใหม่ทุกวัน มีการ์ดความรู้ วิธีทำ และใบคะแนน">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600&family=Sarabun:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
@@ -252,6 +253,53 @@ sup:has(.frac) .frac{font-size:1em;margin:0}
 .alert .alert-t{font-family:var(--f-ui);font-weight:600;font-size:1.45rem;letter-spacing:.01em}
 .alert b{font-size:1.15em}
 
+/* ปุ่มเริ่มลอยติดขอบล่าง เพราะหน้าแรกมีหลายวิชา */
+.btn.start{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:5;box-shadow:0 0 0 6px var(--card)}
+.board.fm.th .blk{font-size:1.12rem;line-height:1.7}
+/* ชุดวิชา: เคมี คณิตเพิ่มเติม วิทย์ */
+.given{font-size:.8em;line-height:1.5}
+.rx{font-size:.72em;line-height:1.5}
+.syms.wide div{grid-template-columns:1fr;gap:2px}
+.syms.wide dt{justify-self:start;padding:2px 12px;font-size:1.05rem;font-family:var(--f-ui)}
+.board.fm .blk{overflow-x:auto}
+.choices{display:grid;gap:8px}
+.choice{display:flex;align-items:center;gap:12px;text-align:left;border:1.5px solid var(--line);border-radius:10px;background:var(--card);padding:12px 14px;min-height:54px;font-size:1.05rem}
+.choice b{flex:0 0 32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font-family:var(--f-ui);font-weight:600}
+.choice[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.choice[aria-pressed="true"] b{background:var(--accent);color:var(--on-accent)}
+.sv-t,.sv-in,.sv-cap{font-family:'STIX Two Text','Sarabun',serif}
+.sv-in{font-size:16px;font-weight:600;fill:var(--ink)}
+.sv-inw{fill:#fff}
+.sv-dimt{font-weight:400;font-size:14px}
+.sv-cap{font-size:14px;fill:var(--muted)}
+.sv-soft{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5}
+.sv-water{fill:var(--load);opacity:.35}
+.sv-glass{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.sv-glassb{fill:var(--card);stroke:var(--ink);stroke-width:2}
+.sv-curve{fill:none;stroke:var(--force);stroke-width:3;stroke-linecap:round}
+/* ใบคะแนนของชุดวิชา: ชื่อชุดยาว ให้ชื่อเล่นลงบรรทัดใหม่ และชุด 10 ข้อแสดงแถวละ 5 */
+.who.long{flex-direction:column;align-items:stretch;gap:4px}
+.who.long .name-input{text-align:left}
+.marks.many{display:grid;grid-template-columns:repeat(5,1fr)}
+/* ตารางวิชาประจำวัน */
+.eyebrow{font-family:var(--f-ui);font-weight:500;font-size:.9rem;color:var(--accent)}
+.rtitle{font-family:var(--f-ui);font-weight:600;font-size:1.3rem}
+.grades.two{grid-template-columns:1fr 1fr}
+.today-card{border:2px solid var(--accent);background:var(--accent-soft);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.today-card .small{color:var(--ink)}
+.today-card.done{border-color:var(--ok);background:var(--ok-soft)}
+.today-card.done .eyebrow{color:var(--ok)}
+.lock{text-align:center}
+.week{list-style:none;margin:0;padding:0}
+.week li{display:grid;grid-template-columns:5.2rem 1fr auto;gap:8px;padding:8px;border-radius:8px;align-items:baseline;font-size:.95rem}
+.week b{font-weight:500}
+.week .today{background:var(--accent-soft)}
+.week em{font-style:normal;font-size:.85rem;color:var(--muted);white-space:nowrap}
+.week em.ok{color:var(--ok);font-weight:600}.week em.miss{color:var(--bad)}
+.kind{text-align:center;font-family:var(--f-ui);font-weight:500;font-size:.95rem;padding:7px 10px;border-radius:10px;border:1.5px dashed var(--line);background:var(--card);color:var(--muted)}
+.kind.ok{border-style:solid;border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.linkbtn{align-self:flex-start;min-height:36px}
+
 </style>
 </head>
 <body>
@@ -440,8 +488,14 @@ function validate(q) {
 /* ตรวจคำตอบที่เด็กพิมพ์ */
 function judge(q, raw) {
   let s0 = raw || '';
-  if (q.unit) s0 = s0.replace(/\s*(N|นิวตัน)\s*$/i, '');   // เด็กพิมพ์หน่วยต่อท้ายได้
-  const s = s0.replace(/^\s*[a-zA-Z]\s*=\s*/, '');
+  if (q.units || q.unit) {                                   // เด็กพิมพ์หน่วยต่อท้ายได้
+    const low = s0.trimEnd().toLowerCase();
+    const u = (q.units || ['N', 'นิวตัน']).slice().sort((a, b) => b.length - a.length).find(w => low.endsWith(w.toLowerCase()));
+    if (u) s0 = s0.trimEnd().slice(0, -u.length);
+  }
+  if (q.e23) s0 = s0.replace(/\s*[x×*]\s*10\s*(\^\s*23|²³)\s*$/i, '');
+  let s = s0.replace(/^[^\d=]*=\s*/, '');
+  if (q.ans.length === 1 && /^\s*[-−]?\d{1,3}(,\d{3})+(\.\d+)?\s*$/.test(s)) s = s.replace(/,/g, '');   // 1,200 = 1200
   const parts = s.split(/[,;，]/).map(t => t.trim()).filter(t => t !== '');
   if (!parts.length) return { state: 'empty' };
   const vals = parts.map(parse);
@@ -462,12 +516,17 @@ function polish(q) {
   return q;
 }
 
-const ansHtml = q => q.ans.map(rHtml).join(' หรือ ');
+/* เศษส่วน → ทศนิยมแบบลงตัว (ถ้าไม่ลงตัวคืนรูปเศษส่วน) */
+function dec(r) {
+  let d = r.d; while (d % 2 === 0) d /= 2; while (d % 5 === 0) d /= 5;
+  return d === 1 ? (r.n < 0 ? MINUS : '') + String(Math.abs(r.n) / r.d) : rHtml(r);
+}
+const ansHtml = q => q.choices ? q.choices[q.ans[0].n - 1] : q.ans.map(q.dec ? dec : rHtml).join(' หรือ ');
 const ansText = q => q.ans.map(rText).join(', ');
 
 G.EQ = {
   R, ri, add, sub, mul, div, eq, isInt, lt, neg, pow, gcd, lcm, parse, makeRng,
-  validate, judge, ansHtml, ansText, rText, polish,
+  validate, judge, ansHtml, ansText, rText, polish, dec,
   h: { MINUS, I, X, frac, fracN, sup, sub: sub_, rad, M, absb, nn, pn, plusN, minusN, rHtml, sum, lin, poly2, times, coef },
   gen: {}
 };
@@ -1091,6 +1150,8 @@ function arrow(x1, y1, x2, y2, c) {
 const lab = (sym, v, unit) => (v === undefined || v === null) ? it(sym) : `${it(sym)} = ${v}${unit ? ' ' + unit : ''}`;
 const labE = v => (v ? `${it('E')} = ?` : it('E'));
 
+E.svg = { rd, it, svgOpen, txt, line, dim, arrow };   // ให้ชุดวิชาอื่นใช้วาดภาพด้วย
+
 /* ---------- 1) สกรู ---------- */
 function svgScrew(v) {
   let s = svgOpen(220, 'ภาพสกรูที่มีด้ามหมุน');
@@ -1369,6 +1430,643 @@ var LESSON = {
 };
 })(globalThis);
 
+/* gens-chem.js
+   ชุดเคมี ม.4: (1) โมล 6 ข้อ  (2) สารละลายและปริมาณสัมพันธ์ 6 ข้อ
+   ใช้เศษส่วนจริงทุกขั้น (22.4, 6.02, 35.5 ไม่ผ่านทศนิยมลอยตัว) แสดงผลเป็นทศนิยมด้วย E.dec */
+(function (G) {
+'use strict';
+const E = G.EQ;
+const { R, ri, add, mul, div, eq, parse } = E;
+const { I, frac, M } = E.h;
+const g = E.gen;
+const { rd, svgOpen, txt, line, dim, arrow } = E.svg;
+
+/* ---------- ตัวช่วยที่ชุดใหม่ทุกชุดใช้ร่วมกัน ---------- */
+const D = s => parse(String(s));                         // '22.4' → เศษส่วนพอดี
+const F = r => E.dec(typeof r === 'number' ? ri(r) : r); // เศษส่วน → ข้อความทศนิยม
+const SP = ' &nbsp;&nbsp; ';
+function box(x, y, w, h, cls, lines, o) {
+  o = o || {};
+  const n = lines.length, lh = o.lh || 19, y0 = y + h / 2 + 6 - (n - 1) * lh / 2;
+  return `<rect class="${cls}" x="${x}" y="${y}" width="${w}" height="${h}" rx="8"/>` +
+    lines.map((s, i) => `<text class="sv-in${cls === 'sv-lo' || cls === 'sv-ma' ? ' sv-inw' : ''}" x="${x + w / 2}" y="${rd(y0 + i * lh)}" text-anchor="middle">${s}</text>`).join('');
+}
+const cap = (x, y, s, a) => `<text class="sv-cap" x="${x}" y="${y}" text-anchor="${a || 'middle'}">${s}</text>`;
+/* บีกเกอร์: level = สัดส่วนน้ำ, dots = จำนวนเม็ดตัวละลาย */
+function beaker(x, y, w, h, level, dots) {
+  const top = y + h * (1 - level), wh = h * level;
+  let s = `<rect class="sv-water" x="${x}" y="${rd(top)}" width="${w}" height="${rd(wh)}"/>`;
+  const cols = Math.max(2, Math.floor(w / 22)), rows = Math.ceil(dots / cols);
+  for (let k = 0; k < dots; k++) {
+    const cx = x + (k % cols + 0.5) * w / cols, cy = top + (Math.floor(k / cols) + 0.5) * wh / rows;
+    s += `<circle class="sv-ma" cx="${rd(cx)}" cy="${rd(cy)}" r="5"/>`;
+  }
+  return s + `<path class="sv-glass" d="M${x},${y} L${x},${y + h} L${x + w},${y + h} L${x + w},${y}"/>`;
+}
+E.kit = { D, F, SP, box, cap, beaker };
+
+/* ---------- ข้อมูลเคมี ---------- */
+const MASS = { H: 1, C: 12, N: 14, O: 16, Na: 23, Mg: 24, Al: 27, S: 32, Cl: '35.5', K: 39, Ca: 40, Fe: 56 };
+const mass = s => D(MASS[s]);
+/* แตกสูตรเป็นจำนวนอะตอม รองรับวงเล็บหนึ่งชั้น เช่น Ca(OH)2 */
+function atoms(f) {
+  const out = {}, put = (s, n) => { out[s] = (out[s] || 0) + n; };
+  f.replace(/\(([^)]+)\)(\d*)|([A-Z][a-z]?)(\d*)/g, (_, grp, gn, el, n) => {
+    if (grp) { const inner = atoms(grp); for (const k in inner) put(k, inner[k] * (+gn || 1)); }
+    else put(el, +n || 1);
+    return '';
+  });
+  return out;
+}
+const molar = f => { const a = atoms(f); return Object.keys(a).reduce((t, k) => add(t, mul(ri(a[k]), mass(k))), ri(0)); };
+const chem = f => f.replace(/\d+/g, d => `<sub>${d}</sub>`);
+const massList = f => Object.keys(atoms(f)).map(k => `${k} = ${MASS[k]}`).join(', ');
+const NAMES = {
+  H2O: 'น้ำ', CO2: 'แก๊สคาร์บอนไดออกไซด์', NH3: 'แก๊สแอมโมเนีย', CH4: 'แก๊สมีเทน', O2: 'แก๊สออกซิเจน', N2: 'แก๊สไนโตรเจน', H2: 'แก๊สไฮโดรเจน',
+  SO2: 'แก๊สซัลเฟอร์ไดออกไซด์', H2SO4: 'กรดซัลฟิวริก', HNO3: 'กรดไนตริก', NaOH: 'โซเดียมไฮดรอกไซด์', NaCl: 'โซเดียมคลอไรด์',
+  CaCO3: 'แคลเซียมคาร์บอเนต', C6H12O6: 'กลูโคส', C2H6O: 'เอทานอล', MgO: 'แมกนีเซียมออกไซด์', 'Ca(OH)2': 'แคลเซียมไฮดรอกไซด์',
+  Al2O3: 'อะลูมิเนียมออกไซด์', Na2CO3: 'โซเดียมคาร์บอเนต', C3H8: 'แก๊สโพรเพน', KClO3: 'โพแทสเซียมคลอเรต', KCl: 'โพแทสเซียมคลอไรด์',
+  CaO: 'แคลเซียมออกไซด์', Mg: 'แมกนีเซียม', Al: 'อะลูมิเนียม'
+};
+const nm = f => `${NAMES[f]} (${chem(f)})`;
+const SOLIDS = ['H2O', 'NaOH', 'CaCO3', 'C6H12O6', 'MgO', 'NaCl', 'Ca(OH)2', 'H2SO4', 'CO2', 'NH3', 'CH4', 'SO2'];
+const GASES = ['CO2', 'NH3', 'CH4', 'O2', 'N2', 'SO2'];
+const MOLS = ['0.25', '0.5', '1.5', '2', '2.5', '3', '4', '5'];
+const V0 = D('22.4'), NA = D('6.02');
+const e23 = '× 10<sup>23</sup>';
+const board = s => `<span class="given">${s}</span>`;
+
+/* ---------- ภาพ ---------- */
+/* แผนที่โมล: hl = แถวที่เน้น 0 มวล, 1 อนุภาค, 2 ปริมาตรแก๊ส หรือ [..] */
+function svgMole(hl) {
+  const on = i => hl.indexOf(i) >= 0;
+  let s = svgOpen(252, 'แผนที่การแปลงโมลเป็นมวล จำนวนอนุภาค และปริมาตรแก๊ส');
+  s += box(246, 14, 88, 226, 'sv-lo', ['โมล', '(n)']);
+  [['มวล', 'กรัม', '÷ M', '× M'], ['อนุภาค', '× 10²³', '÷ 6.02', '× 6.02'], ['แก๊ส STP', 'ลิตร', '÷ 22.4', '× 22.4']].forEach((r, i) => {
+    const y = 16 + i * 82;
+    s += `<g${on(i) ? '' : ' opacity=".38"'}>` + box(6, y, 104, 56, 'sv-soft', [r[0], r[1]]) +
+      arrow(118, y + 17, 240, y + 17, 'fo') + arrow(238, y + 41, 116, y + 41, 'lo') +
+      txt(174, y + 9, r[2], { c: 'sv-tf' }) + txt(182, y + 62, r[3], { c: 'sv-tl' }) + '</g>';
+  });
+  return s + '</svg>';
+}
+function svgWater() {
+  let s = svgOpen(170, 'โมเลกุลน้ำ มีไฮโดรเจน 2 อะตอม และออกซิเจน 1 อะตอม');
+  s += `<circle class="sv-lo" cx="118" cy="82" r="27"/><circle class="sv-lo" cx="222" cy="82" r="27"/><circle class="sv-ma" cx="170" cy="62" r="42"/>`;
+  s += `<text class="sv-in sv-inw" x="112" y="90" text-anchor="middle">H</text><text class="sv-in sv-inw" x="228" y="90" text-anchor="middle">H</text><text class="sv-in sv-inw" x="170" y="68" text-anchor="middle">O</text>`;
+  s += txt(76, 88, '1') + txt(264, 88, '1') + txt(170, 16, '16') + txt(170, 150, '1 + 16 + 1 = 18 กรัมต่อโมล');
+  return s + '</svg>';
+}
+function svgPercent() {
+  let s = svgOpen(176, 'ตัวละลายรวมกับตัวทำละลายเป็นสารละลาย');
+  s += box(6, 56, 76, 54, 'sv-ma', ['ตัวละลาย', '20 g'], { lh: 21 }) + txt(94, 90, '+');
+  s += box(106, 56, 92, 54, 'sv-soft', ['น้ำ', '80 g'], { lh: 21 }) + txt(212, 90, '=');
+  s += beaker(232, 26, 96, 108, 0.75, 8);
+  s += txt(280, 160, 'สารละลาย 100 g') + cap(100, 160, 'มวลสารละลาย = ทุกอย่างรวมกัน');
+  return s + '</svg>';
+}
+function svgMolar() {
+  let s = svgOpen(190, 'สารละลายในบีกเกอร์ มีตัวละลาย n โมล ในปริมาตร V ลิตร');
+  s += beaker(90, 20, 120, 130, 0.78, 15) + dim(228, 48, 228, 150) + txt(240, 104, 'V (ลิตร)', { a: 'start' });
+  s += txt(76, 104, 'n (โมล)', { a: 'end' }) + line(78, 99, 100, 99, 'sv-dash');
+  s += txt(170, 178, 'C = n ÷ V');
+  return s + '</svg>';
+}
+function svgDilute() {
+  let s = svgOpen(200, 'เติมน้ำในสารละลายเข้มข้น จำนวนตัวละลายเท่าเดิม');
+  s += beaker(20, 60, 80, 90, 0.5, 9) + arrow(116, 106, 206, 106, 'lo') + txt(160, 94, '+ น้ำ', { c: 'sv-tl' });
+  s += beaker(222, 40, 100, 110, 0.86, 9);
+  s += txt(60, 172, 'C₁ , V₁') + txt(272, 172, 'C₂ , V₂') + cap(166, 193, 'ตัวละลาย 9 เม็ดเท่าเดิม แต่เจือจางลง');
+  return s + '</svg>';
+}
+/* เส้นทาง: mode 1 = โมลต่อโมล, 2 = กรัมถึงกรัม, 3 = กรัมถึงลิตร */
+function svgRoad(mode) {
+  let s = svgOpen(214, 'เส้นทางการคำนวณปริมาณสัมพันธ์ผ่านโมล');
+  const dimm = mode === 1 ? ' opacity=".35"' : '';
+  s += box(230, 14, 102, 56, 'sv-lo', ['โมลของ A']) + box(230, 144, 102, 56, 'sv-lo', ['โมลของ B']);
+  s += arrow(281, 76, 281, 140, 'fo') + txt(268, 104, '× เลขหน้า B', { a: 'end', c: 'sv-tf' }) + txt(268, 126, '÷ เลขหน้า A', { a: 'end', c: 'sv-tf' });
+  s += `<g${dimm}>` + box(8, 14, 102, 56, 'sv-soft', ['กรัมของ A']) + arrow(118, 42, 224, 42, 'fo') + txt(168, 32, '÷ M ของ A', { c: 'sv-tf' });
+  s += box(8, 144, 102, 56, 'sv-soft', [mode === 3 ? 'ลิตรของ B' : 'กรัมของ B']) + arrow(222, 172, 116, 172, 'fo') + txt(172, 195, mode === 3 ? '× 22.4' : '× M ของ B', { c: 'sv-tf' }) + '</g>';
+  return s + '</svg>';
+}
+
+/* ---------- การ์ดความรู้ ---------- */
+const sN = [I('n'), 'จำนวนโมล (หน่วยโมล mol)'], sM = [I('M'), 'มวลต่อโมล คือมวลของสาร 1 โมล (กรัมต่อโมล g/mol)'], sm = [I('m'), 'มวลของสารที่ชั่งได้ (กรัม g)'];
+const moleIntro = 'โมลเป็นหน่วยนับ เหมือนคำว่า "โหล" ที่แปลว่า 12 ชิ้น สาร 1 โมลมี 6.02 × 10<sup>23</sup> อนุภาค เพราะอนุภาคเล็กเกินกว่าจะนับทีละตัว เราจึงใช้การชั่งมวลแทนการนับ';
+const L = {
+  molar: { title: 'มวลต่อโมล', svg: svgWater(), intro: 'มวลต่อโมลของสารหาได้จากการบวกมวลอะตอมทุกตัวในสูตร ตัวเลขห้อยข้างหลังธาตุบอกว่ามีธาตุนั้นกี่อะตอม ถ้าไม่มีเลขห้อยแปลว่ามี 1 อะตอม',
+    formula: M(`${I('M')} = ผลรวมของ (จำนวนอะตอม × มวลอะตอม)`),
+    symbols: [sM, ['H<sub>2</sub>O', 'H มี 2 อะตอม และ O มี 1 อะตอม']],
+    tip: 'ถ้ามีวงเล็บ เช่น Ca(OH)<sub>2</sub> เลขข้างนอกคูณทุกตัวในวงเล็บ คือ O 2 อะตอม และ H 2 อะตอม' },
+  gm: { title: 'กรัมกับโมล', svg: svgMole([0]), intro: moleIntro, formula: M(`${I('n')} = ${frac(I('m'), I('M'))}`), symbols: [sN, sm, sM],
+    tip: 'จากกรัมไปโมลให้หาร M จากโมลไปกรัมให้คูณ M' },
+  np: { title: 'โมลกับจำนวนอนุภาค', svg: svgMole([1]), intro: moleIntro, formula: M(`${I('N')} = ${I('n')} × 6.02 ${e23}`),
+    symbols: [[I('N'), 'จำนวนอนุภาค เช่น โมเลกุล อะตอม หรือไอออน'], sN, ['10<sup>23</sup>', 'สิบยกกำลัง 23 คือเลข 1 ตามด้วยศูนย์ 23 ตัว']],
+    tip: 'ช่องคำตอบมี × 10<sup>23</sup> ให้แล้ว พิมพ์เฉพาะตัวเลขข้างหน้า' },
+  nv: { title: 'โมลกับปริมาตรแก๊ส', svg: svgMole([2]), intro: 'ที่ STP (อุณหภูมิ 0 องศาเซลเซียส ความดัน 1 บรรยากาศ) แก๊ส 1 โมลมีปริมาตรประมาณ 22.4 ลิตร ไม่ว่าจะเป็นแก๊สชนิดใด',
+    formula: M(`${I('V')} = ${I('n')} × 22.4`), symbols: [[I('V'), 'ปริมาตรแก๊สที่ STP (ลิตร L)'], sN], tip: 'ใช้ได้กับแก๊สเท่านั้น ใช้กับของแข็งหรือของเหลวไม่ได้' },
+  two: { title: 'โจทย์สองขั้น ผ่านโมลเสมอ', svg: svgMole([0, 2]), intro: 'ไม่มีทางลัดจากกรัมไปลิตรโดยตรง ให้แปลงเป็นโมลก่อนเสมอ โมลเป็นเหมือนชุมทางที่ทุกเส้นทางต้องผ่าน',
+    formula: M(`กรัม → โมล → ลิตร`), symbols: [sN, sm, sM, [I('V'), 'ปริมาตรแก๊สที่ STP (ลิตร L)']], tip: 'เขียนเส้นทางก่อนคำนวณ จะรู้ว่าขั้นไหนคูณ ขั้นไหนหาร' },
+  pct: { title: 'ร้อยละโดยมวล', svg: svgPercent(), intro: 'ร้อยละโดยมวลบอกว่าสารละลาย 100 กรัม มีตัวละลายอยู่กี่กรัม มวลของสารละลายคือตัวละลายรวมกับตัวทำละลาย',
+    formula: M(`ร้อยละ = ${frac('มวลตัวละลาย', 'มวลสารละลาย')} × 100`), wide: true,
+    symbols: [['ตัวละลาย', 'สารที่ถูกละลาย เช่น เกลือ'], ['ตัวทำละลาย', 'สารที่ใช้ละลาย เช่น น้ำ'], ['สารละลาย', 'ตัวละลาย + ตัวทำละลาย']],
+    tip: 'จุดที่พลาดบ่อยคือหารด้วยมวลน้ำอย่างเดียว ต้องหารด้วยมวลรวม' },
+  conc: { title: 'ความเข้มข้นโมลาร์', svg: svgMolar(), intro: 'ความเข้มข้นโมลาร์บอกว่าสารละลาย 1 ลิตร มีตัวละลายอยู่กี่โมล หน่วยคือโมลต่อลิตร (mol/L) หรือเขียนว่า M',
+    formula: M(`${I('C')} = ${frac(I('n'), I('V'))}`), symbols: [[I('C'), 'ความเข้มข้น (โมลต่อลิตร)'], sN, [I('V'), 'ปริมาตรสารละลาย หน่วยต้องเป็นลิตร (L)']],
+    tip: '1,000 มิลลิลิตร = 1 ลิตร ถ้าโจทย์ให้มิลลิลิตร ต้องหาร 1,000 ก่อน' },
+  dil: { title: 'การเจือจาง', svg: svgDilute(), intro: 'เมื่อเติมน้ำ ปริมาตรเพิ่มขึ้นและความเข้มข้นลดลง แต่จำนวนโมลของตัวละลายไม่เปลี่ยน ความเข้มข้นคูณปริมาตรจึงเท่ากันทั้งก่อนและหลัง',
+    formula: M(`${I('C')}<sub>1</sub>${I('V')}<sub>1</sub> = ${I('C')}<sub>2</sub>${I('V')}<sub>2</sub>`),
+    symbols: [[I('C') + '<sub>1</sub>', 'ความเข้มข้นก่อนเติมน้ำ'], [I('V') + '<sub>1</sub>', 'ปริมาตรที่ตวงมาใช้'], [I('C') + '<sub>2</sub>', 'ความเข้มข้นหลังเติมน้ำ'], [I('V') + '<sub>2</sub>', 'ปริมาตรรวมหลังเติมน้ำ']],
+    tip: 'หน่วยปริมาตรสองข้างใช้มิลลิลิตรเหมือนกันได้ ไม่ต้องแปลงเป็นลิตร' }
+};
+const road = (mode, title, formula, tip) => ({ title, svg: svgRoad(mode),
+  intro: 'สมการเคมีที่ดุลแล้วเหมือนสูตรทำขนม เลขหน้าสารบอกว่าใช้และได้อย่างละกี่โมล จึงใช้เทียบโมลของสารหนึ่งไปหาโมลของอีกสารหนึ่งได้', formula: M(formula), wide: true,
+  symbols: [['เลขหน้าสาร', 'ตัวเลขหน้าสูตรในสมการ ถ้าไม่เขียนไว้แปลว่าเป็น 1'], ['A', 'สารที่โจทย์บอกปริมาณมา'], ['B', 'สารที่โจทย์ถาม']], tip });
+L.r1 = road(1, 'เทียบโมลจากสมการ', `โมล B = โมล A × ${frac('เลขหน้า B', 'เลขหน้า A')}`, 'เลขหน้าสารใช้เทียบโมลเท่านั้น ห้ามใช้เทียบกรัมโดยตรง');
+L.r2 = road(2, 'จากกรัมไปกรัม', 'กรัม A → โมล A → โมล B → กรัม B', 'ใช้ M ของสารให้ถูกตัว ตอนแรกใช้ M ของ A ตอนท้ายใช้ M ของ B');
+L.r3 = road(3, 'จากกรัมไปลิตร', 'กรัม A → โมล A → โมล B → ลิตร B', 'ขั้นสุดท้ายคูณ 22.4 เพราะโจทย์ถามปริมาตรแก๊สที่ STP');
+
+const base = o => Object.assign({ search: false, dec: true, level: 'high' }, o);
+const U = { g: ['g', 'กรัม'], mol: ['mol', 'โมล'], L: ['L', 'ลิตร'], gm: ['g/mol', 'กรัมต่อโมล', 'กรัม/โมล'] };
+
+/* ---------- ชุดที่ 1: โมล ---------- */
+g.cMolar = rng => {
+  const f = rng.pick(Object.keys(NAMES).filter(k => /[A-Z].*[A-Z]/.test(k))), a = atoms(f), ks = Object.keys(a), m = molar(f);
+  return base({ topic: 'มวลต่อโมล', pre: `${I('M')} =`, unit: 'กรัมต่อโมล', units: U.gm,
+    ask: `จงหามวลต่อโมลของ${nm(f)}<br>กำหนดมวลอะตอม ${massList(f)}`, eq: chem(f), ans: [m],
+    hints: ['นับจำนวนอะตอมของแต่ละธาตุจากเลขห้อย ถ้าไม่มีเลขห้อยคือ 1', `สูตรนี้มี ${ks.map(k => `${k} ${a[k]} อะตอม`).join(' และ ')} เอาจำนวนอะตอมคูณมวลอะตอมแล้วบวกกัน`],
+    steps: [['นับจำนวนอะตอมของแต่ละธาตุ', M(ks.map(k => `${k} = ${a[k]}`).join(SP))],
+      ['คูณกับมวลอะตอมของธาตุนั้น', M(ks.map(k => `(${a[k]} × ${MASS[k]})`).join(' + '))],
+      ['บวกกัน', M(`${ks.map(k => F(mul(ri(a[k]), mass(k)))).join(' + ')} = ${F(m)}`)]],
+    verify: x => eq(x, molar(f)), lesson: L.molar });
+};
+const askMass = rng => { const f = rng.pick(SOLIDS), n = D(rng.pick(MOLS)), mm = molar(f); return { f, n, mm, m: mul(n, mm) }; };
+g.cGtoN = rng => {
+  const { f, n, mm, m } = askMass(rng);
+  return base({ topic: 'กรัมเป็นโมล', pre: `${I('n')} =`, unit: 'โมล', units: U.mol,
+    ask: `${nm(f)} มวล ${F(m)} กรัม คิดเป็นกี่โมล<br>กำหนดมวลต่อโมลของ ${chem(f)} = ${F(mm)}`, eq: board(`${F(m)} g → ? mol`), ans: [n],
+    hints: ['ดูแผนที่ในการ์ดความรู้ จากกรัมไปโมลต้องหารด้วย M', `เอา ${F(m)} หารด้วย ${F(mm)}`],
+    steps: [['เลือกสูตร', M(`${I('n')} = ${frac(I('m'), I('M'))}`)], ['แทนค่า', M(`${I('n')} = ${frac(F(m), F(mm))}`)], ['คำนวณ', M(`${I('n')} = ${F(n)}`)]],
+    verify: x => eq(mul(x, mm), m), lesson: L.gm });
+};
+g.cNtoG = rng => {
+  const { f, n, mm, m } = askMass(rng);
+  return base({ topic: 'โมลเป็นกรัม', pre: `${I('m')} =`, unit: 'กรัม', units: U.g,
+    ask: `ต้องการ${nm(f)} จำนวน ${F(n)} โมล ต้องชั่งมากี่กรัม<br>กำหนดมวลต่อโมลของ ${chem(f)} = ${F(mm)}`, eq: board(`${F(n)} mol → ? g`), ans: [m],
+    hints: ['ดูแผนที่ในการ์ดความรู้ จากโมลไปกรัมต้องคูณด้วย M', `เอา ${F(n)} คูณกับ ${F(mm)}`],
+    steps: [['เลือกสูตร แล้วย้ายข้างเพื่อหามวล', M(`${I('n')} = ${frac(I('m'), I('M'))} ⟹ ${I('m')} = ${I('n')} × ${I('M')}`)], ['แทนค่า', M(`${I('m')} = ${F(n)} × ${F(mm)}`)], ['คำนวณ', M(`${I('m')} = ${F(m)}`)]],
+    verify: x => eq(div(x, mm), n), lesson: L.gm });
+};
+g.cPart = rng => {
+  const f = rng.pick(GASES.concat('H2O')), n = D(rng.pick(MOLS)), N = mul(n, NA);
+  if (rng.chance(0.5)) return base({ topic: 'จำนวนอนุภาค', pre: `${I('N')} =`, unit: `${e23} โมเลกุล`, units: ['โมเลกุล'], e23: true,
+    ask: `${nm(f)} จำนวน ${F(n)} โมล มีกี่โมเลกุล<br>พิมพ์เฉพาะตัวเลขที่อยู่หน้า ${e23}`, eq: board(`${F(n)} mol → ? โมเลกุล`), ans: [N],
+    hints: ['สาร 1 โมลมี 6.02 × 10<sup>23</sup> อนุภาค มีกี่โมลก็คูณเข้าไป', `เอา ${F(n)} คูณกับ 6.02 ส่วน 10<sup>23</sup> ไม่ต้องคิดต่อ`],
+    steps: [['เลือกสูตร', M(`${I('N')} = ${I('n')} × 6.02 ${e23}`)], ['แทนค่า', M(`${I('N')} = ${F(n)} × 6.02 ${e23}`)], ['คำนวณเฉพาะตัวเลขข้างหน้า', M(`${I('N')} = ${F(N)} ${e23}`)]],
+    verify: x => eq(div(x, NA), n), lesson: L.np });
+  return base({ topic: 'จำนวนอนุภาค', pre: `${I('n')} =`, unit: 'โมล', units: U.mol,
+    ask: `${nm(f)} จำนวน ${F(N)} ${e23} โมเลกุล คิดเป็นกี่โมล`, eq: board(`${F(N)} ${e23} → ? mol`), ans: [n],
+    hints: ['สาร 1 โมลมี 6.02 × 10<sup>23</sup> อนุภาค ให้ดูว่าจำนวนที่ให้มาเป็นกี่เท่าของค่านี้', `10<sup>23</sup> ตัดกันหมด เหลือ ${F(N)} หารด้วย 6.02`],
+    steps: [['เลือกสูตร แล้วย้ายข้าง', M(`${I('n')} = ${frac(I('N'), `6.02 ${e23}`)}`)], [`แทนค่า แล้วตัด 10<sup>23</sup> ทั้งบนและล่าง`, M(`${I('n')} = ${frac(F(N), '6.02')}`)], ['คำนวณ', M(`${I('n')} = ${F(n)}`)]],
+    verify: x => eq(mul(x, NA), N), lesson: L.np });
+};
+g.cVol = rng => {
+  const f = rng.pick(GASES), n = D(rng.pick(MOLS)), V = mul(n, V0);
+  if (rng.chance(0.5)) return base({ topic: 'ปริมาตรแก๊สที่ STP', pre: `${I('V')} =`, unit: 'ลิตร', units: U.L,
+    ask: `${nm(f)} จำนวน ${F(n)} โมล มีปริมาตรกี่ลิตรที่ STP`, eq: board(`${F(n)} mol → ? L`), ans: [V],
+    hints: ['ที่ STP แก๊ส 1 โมลมีปริมาตร 22.4 ลิตร', `เอา ${F(n)} คูณกับ 22.4`],
+    steps: [['เลือกสูตร', M(`${I('V')} = ${I('n')} × 22.4`)], ['แทนค่า', M(`${I('V')} = ${F(n)} × 22.4`)], ['คำนวณ', M(`${I('V')} = ${F(V)}`)]],
+    verify: x => eq(div(x, V0), n), lesson: L.nv });
+  return base({ topic: 'ปริมาตรแก๊สที่ STP', pre: `${I('n')} =`, unit: 'โมล', units: U.mol,
+    ask: `${nm(f)} ปริมาตร ${F(V)} ลิตรที่ STP คิดเป็นกี่โมล`, eq: board(`${F(V)} L → ? mol`), ans: [n],
+    hints: ['ที่ STP แก๊ส 1 โมลมีปริมาตร 22.4 ลิตร จากลิตรไปโมลต้องหาร', `เอา ${F(V)} หารด้วย 22.4`],
+    steps: [['เลือกสูตร แล้วย้ายข้าง', M(`${I('n')} = ${frac(I('V'), '22.4')}`)], ['แทนค่า', M(`${I('n')} = ${frac(F(V), '22.4')}`)], ['คำนวณ', M(`${I('n')} = ${F(n)}`)]],
+    verify: x => eq(mul(x, V0), V), lesson: L.nv });
+};
+g.cTwo = rng => {
+  const f = rng.pick(GASES), n = D(rng.pick(MOLS)), mm = molar(f), m = mul(n, mm), V = mul(n, V0);
+  const sum = ['หามวลต่อโมลก่อน', M(`${I('M')} = ${Object.entries(atoms(f)).map(([k, c]) => `(${c} × ${MASS[k]})`).join(' + ')} = ${F(mm)}`)];
+  if (rng.chance(0.5)) return base({ topic: 'โจทย์สองขั้น', pre: `${I('V')} =`, unit: 'ลิตร', units: U.L,
+    ask: `${nm(f)} มวล ${F(m)} กรัม มีปริมาตรกี่ลิตรที่ STP<br>กำหนดมวลอะตอม ${massList(f)}`, eq: board(`${F(m)} g → mol → ? L`), ans: [V],
+    hints: ['ต้องผ่านโมลก่อน กรัม → โมล → ลิตร', `มวลต่อโมลของ ${chem(f)} คือ ${F(mm)} เอา ${F(m)} หารด้วย ${F(mm)} ได้กี่โมล แล้วคูณ 22.4`],
+    steps: [sum, ['แปลงกรัมเป็นโมล', M(`${I('n')} = ${frac(F(m), F(mm))} = ${F(n)} mol`)], ['แปลงโมลเป็นลิตร', M(`${I('V')} = ${F(n)} × 22.4 = ${F(V)}`)]],
+    verify: x => eq(mul(div(x, V0), mm), m), lesson: L.two });
+  return base({ topic: 'โจทย์สองขั้น', pre: `${I('m')} =`, unit: 'กรัม', units: U.g,
+    ask: `${nm(f)} ปริมาตร ${F(V)} ลิตรที่ STP มีมวลกี่กรัม<br>กำหนดมวลอะตอม ${massList(f)}`, eq: board(`${F(V)} L → mol → ? g`), ans: [m],
+    hints: ['ต้องผ่านโมลก่อน ลิตร → โมล → กรัม', `เอา ${F(V)} หารด้วย 22.4 ได้กี่โมล แล้วคูณมวลต่อโมลของ ${chem(f)} คือ ${F(mm)}`],
+    steps: [sum, ['แปลงลิตรเป็นโมล', M(`${I('n')} = ${frac(F(V), '22.4')} = ${F(n)} mol`)], ['แปลงโมลเป็นกรัม', M(`${I('m')} = ${F(n)} × ${F(mm)} = ${F(m)}`)]],
+    verify: x => eq(mul(div(x, mm), V0), V), lesson: L.two });
+};
+
+/* ---------- ชุดที่ 2: สารละลายและปริมาณสัมพันธ์ ---------- */
+g.cPct = rng => {
+  const p = rng.pick([5, 8, 10, 15, 20, 25, 40]), T = rng.pick([100, 200, 300, 400, 500]), s = p * T / 100, w = T - s, who = rng.pick(['เกลือแกง', 'น้ำตาลทราย', 'กลูโคส']);
+  return base({ topic: 'ร้อยละโดยมวล', pre: 'ร้อยละ', unit: 'โดยมวล', units: ['%', 'โดยมวล'],
+    ask: `ละลาย${who} ${s} กรัม ในน้ำ ${w} กรัม สารละลายที่ได้เข้มข้นร้อยละเท่าใดโดยมวล`, eq: board(`${s} g + น้ำ ${w} g`), ans: [ri(p)],
+    hints: ['มวลสารละลายคือตัวละลายรวมกับน้ำ ไม่ใช่น้ำอย่างเดียว', `มวลสารละลายคือ ${s} + ${w} = ${T} กรัม เอา ${s} หารด้วย ${T} แล้วคูณ 100`],
+    steps: [['หามวลสารละลายทั้งหมด', M(`${s} + ${w} = ${T} g`)], ['แทนค่าในสูตร', M(`ร้อยละ = ${frac(s, T)} × 100`)], ['คำนวณ', M(`ร้อยละ = ${p}`)]],
+    verify: x => eq(mul(x, ri(s + w)), ri(s * 100)), lesson: L.pct });
+};
+g.cConc = rng => {
+  const C = D(rng.pick(['0.1', '0.2', '0.5', '1', '1.5', '2', '3', '4'])), ml = rng.pick([100, 200, 250, 400, 500, 2000]), V = R(ml, 1000), n = mul(C, V), f = rng.pick(['NaOH', 'NaCl', 'HNO3', 'H2SO4', 'KCl']);
+  return base({ topic: 'ความเข้มข้นโมลาร์', pre: `${I('C')} =`, unit: 'โมลต่อลิตร', units: ['mol/L', 'M', 'โมลต่อลิตร', 'โมล/ลิตร'],
+    ask: `สารละลาย${nm(f)} ปริมาตร ${ml} มิลลิลิตร มีตัวละลาย ${F(n)} โมล มีความเข้มข้นกี่โมลต่อลิตร`, eq: board(`${F(n)} mol ใน ${ml} mL`), ans: [C],
+    hints: ['ต้องแปลงมิลลิลิตรเป็นลิตรก่อน โดยหารด้วย 1000', `${ml} มิลลิลิตร = ${F(V)} ลิตร แล้วเอา ${F(n)} หารด้วย ${F(V)}`],
+    steps: [['แปลงปริมาตรเป็นลิตร', M(`${I('V')} = ${frac(ml, 1000)} = ${F(V)} L`)], ['แทนค่าในสูตร', M(`${I('C')} = ${frac(I('n'), I('V'))} = ${frac(F(n), F(V))}`)], ['คำนวณ', M(`${I('C')} = ${F(C)}`)]],
+    verify: x => eq(mul(x, V), n), lesson: L.conc });
+};
+g.cDil = rng => {
+  const k = rng.pick([2, 4, 5, 10]), C1 = ri(rng.pick([2, 4, 5, 6, 8, 10, 12])), C2 = div(C1, ri(k)), v1 = rng.pick([20, 25, 40, 50, 100]), V2 = v1 * k, f = rng.pick(['HNO3', 'H2SO4', 'NaOH']);
+  const c1 = `${I('C')}<sub>1</sub>`, vv1 = `${I('V')}<sub>1</sub>`;
+  return base({ topic: 'การเจือจาง', pre: `${vv1} =`, unit: 'มิลลิลิตร', units: ['mL', 'ml', 'มิลลิลิตร'],
+    ask: `ต้องการเตรียมสารละลาย${nm(f)} เข้มข้น ${F(C2)} โมลต่อลิตร ปริมาตร ${V2} มิลลิลิตร จากสารละลายเข้มข้น ${F(C1)} โมลต่อลิตร ต้องตวงสารละลายเข้มข้นมากี่มิลลิลิตร`,
+    eq: board(`${F(C1)} M → ${F(C2)} M`), ans: [ri(v1)],
+    hints: [`จำนวนโมลก่อนและหลังเติมน้ำเท่ากัน ใช้ ${c1}${vv1} = ${I('C')}<sub>2</sub>${I('V')}<sub>2</sub>`, `แทนค่าได้ ${F(C1)} × ${vv1} = ${F(C2)} × ${V2} แล้วหารทั้งสองข้างด้วย ${F(C1)}`],
+    steps: [['อ่านค่าจากโจทย์', M(`${c1} = ${F(C1)}${SP}${I('C')}<sub>2</sub> = ${F(C2)}${SP}${I('V')}<sub>2</sub> = ${V2}`)], ['แทนค่าในสูตร', M(`${F(C1)} × ${vv1} = ${F(C2)} × ${V2}`)],
+      [`คูณฝั่งขวา แล้วหารทั้งสองข้างด้วย ${F(C1)}`, M(`${vv1} = ${frac(F(mul(C2, ri(V2))), F(C1))} = ${v1}`)]],
+    verify: x => eq(mul(C1, x), mul(C2, ri(V2))), lesson: L.dil });
+};
+/* สมการที่ดุลแล้ว [สารตั้งต้น], [ผลิตภัณฑ์] : [เลขหน้า, สูตร] */
+const RX = [
+  [[[2, 'H2'], [1, 'O2']], [[2, 'H2O']]], [[[1, 'N2'], [3, 'H2']], [[2, 'NH3']]], [[[1, 'CH4'], [2, 'O2']], [[1, 'CO2'], [2, 'H2O']]],
+  [[[2, 'Mg'], [1, 'O2']], [[2, 'MgO']]], [[[4, 'Al'], [3, 'O2']], [[2, 'Al2O3']]], [[[1, 'C3H8'], [5, 'O2']], [[3, 'CO2'], [4, 'H2O']]],
+  [[[2, 'KClO3']], [[2, 'KCl'], [3, 'O2']]], [[[1, 'CaCO3']], [[1, 'CaO'], [1, 'CO2']]]
+];
+E.chemTest = { RX, atoms, molar };
+const side = a => a.map(([c, f]) => (c === 1 ? '' : c) + chem(f)).join(' + ');
+const rxEq = r => `<span class="rx">${side(r[0])} → ${side(r[1])}</span>`;
+function pickRx(rng, gasOnly) {
+  const r = rng.pick(RX), A = rng.pick(r[0]), Bs = r[1].filter(b => !gasOnly || GASES.indexOf(b[1]) >= 0);
+  if (!Bs.length) return null;
+  const B = rng.pick(Bs), t = D(rng.pick(['0.5', '1', '2', '3']));
+  return { r, A, B, nA: mul(ri(A[0]), t), nB: mul(ri(B[0]), t) };
+}
+const ratioStep = (p) => [`เทียบโมลจากเลขหน้าสาร ${chem(p.A[1])} : ${chem(p.B[1])} = ${p.A[0]} : ${p.B[0]}`, M(`โมล ${chem(p.B[1])} = ${F(p.nA)} × ${frac(p.B[0], p.A[0])} = ${F(p.nB)}`)];
+g.cRatio = rng => {
+  const p = pickRx(rng); if (!p) return null;
+  return base({ topic: 'เทียบโมลจากสมการ', pre: `${I('n')} =`, unit: 'โมล', units: U.mol,
+    ask: `จากสมการเคมีที่ดุลแล้ว ถ้าใช้ ${chem(p.A[1])} จำนวน ${F(p.nA)} โมล ทำปฏิกิริยาจนหมด จะได้ ${chem(p.B[1])} กี่โมล`, eq: rxEq(p.r), ans: [p.nB],
+    hints: ['ดูเลขที่อยู่หน้าสารทั้งสองตัวในสมการ ถ้าไม่มีเลขคือ 1', `${chem(p.A[1])} ${p.A[0]} โมล ให้ ${chem(p.B[1])} ${p.B[0]} โมล จึงคูณด้วย ${p.B[0]}/${p.A[0]}`],
+    steps: [['อ่านเลขหน้าสารจากสมการ', M(`${chem(p.A[1])} = ${p.A[0]}${SP}${chem(p.B[1])} = ${p.B[0]}`)], ratioStep(p)],
+    verify: x => eq(mul(x, ri(p.A[0])), mul(p.nA, ri(p.B[0]))), lesson: L.r1 });
+};
+function mass3(rng, gas) {
+  const p = pickRx(rng, gas); if (!p) return null;
+  const MA = molar(p.A[1]), MB = molar(p.B[1]), mA = mul(p.nA, MA), out = gas ? mul(p.nB, V0) : mul(p.nB, MB), k = gas ? '22.4' : F(MB);
+  const given = `กำหนดมวลต่อโมล ${chem(p.A[1])} = ${F(MA)}` + (gas ? '' : ` และ ${chem(p.B[1])} = ${F(MB)}`);
+  return base({ topic: gas ? 'กรัมเป็นลิตรแก๊ส' : 'กรัมเป็นกรัม', pre: `${gas ? I('V') : I('m')} =`, unit: gas ? 'ลิตร' : 'กรัม', units: gas ? U.L : U.g,
+    ask: `ถ้าใช้ ${chem(p.A[1])} มวล ${F(mA)} กรัม ทำปฏิกิริยาจนหมด จะได้ ${chem(p.B[1])} ${gas ? 'ปริมาตรกี่ลิตรที่ STP' : 'กี่กรัม'}<br>${given}`, eq: rxEq(p.r), ans: [out],
+    hints: [`เส้นทางคือ กรัม → โมล → โมล → ${gas ? 'ลิตร' : 'กรัม'} เริ่มจากเปลี่ยนกรัมของ ${chem(p.A[1])} เป็นโมล`, `ได้ ${chem(p.A[1])} ${F(p.nA)} โมล เทียบเลขหน้าสาร ${p.A[0]} : ${p.B[0]} แล้วคูณด้วย ${k}`],
+    steps: [[`แปลงกรัมของ ${chem(p.A[1])} เป็นโมล`, M(`${frac(F(mA), F(MA))} = ${F(p.nA)} mol`)], ratioStep(p), [`แปลงโมลของ ${chem(p.B[1])} เป็น${gas ? 'ลิตร' : 'กรัม'}`, M(`${F(p.nB)} × ${k} = ${F(out)}`)]],
+    verify: x => eq(mul(mul(div(x, D(k)), R(p.A[0], p.B[0])), MA), mA), lesson: gas ? L.r3 : L.r2 });
+}
+g.cMM = rng => mass3(rng, false);
+g.cMV = rng => mass3(rng, true);
+})(globalThis);
+
+/* gens-math2.js
+   คณิต ม.1: อัตราส่วน ร้อยละ โจทย์ปัญหา 6 ข้อ   |   คณิตเพิ่มเติม ม.4: ฟังก์ชัน เอกซ์โพเนนเชียล ลอการิทึม 6 ข้อ */
+(function (G) {
+'use strict';
+const E = G.EQ;
+const { R, ri, add, mul, div, eq, pow, sub: rsub } = E;
+const { MINUS, I, X, frac, sup, sub, M, nn, pn, rHtml, lin, sum } = E.h;
+const g = E.gen;
+const { rd, svgOpen, txt, line, dim, arrow, it } = E.svg;
+const { SP, box, cap } = E.kit;
+const base = o => Object.assign({ search: false }, o);
+const board = s => `<span class="given">${s}</span>`;
+
+/* ================= ม.1 ================= */
+function segs(x, y, w, h, n, cls) { let s = ''; for (let i = 0; i < n; i++) s += `<rect class="${cls}" x="${rd(x + i * w)}" y="${y}" width="${w}" height="${h}"/>`; return s; }
+function svgRatio() {
+  let s = svgOpen(170, 'แถบแสดงอัตราส่วน 2 ต่อ 3 เท่ากับ 4 ต่อ 6');
+  s += segs(20, 20, 32, 34, 2, 'sv-ma') + segs(100, 20, 32, 34, 3, 'sv-lo') + txt(262, 44, '2 : 3');
+  s += segs(20, 84, 16, 34, 4, 'sv-ma') + segs(100, 84, 16, 34, 6, 'sv-lo') + txt(262, 108, '4 : 6');
+  return s + cap(170, 150, 'แบ่งละเอียดขึ้น 2 เท่าทั้งสองฝั่ง อัตราส่วนยังเท่าเดิม') + '</svg>';
+}
+function svgShare() {
+  let s = svgOpen(160, 'แถบแบ่งเงิน 100 บาท ในอัตราส่วน 2 ต่อ 3');
+  s += segs(20, 46, 60, 46, 2, 'sv-ma') + segs(140, 46, 60, 46, 3, 'sv-lo') + dim(20, 30, 320, 30) + txt(170, 20, 'ทั้งหมด 100 บาท = 5 ส่วน');
+  return s + txt(80, 118, '2 ส่วน = 40') + txt(230, 118, '3 ส่วน = 60') + cap(170, 148, '1 ส่วน = 100 ÷ 5 = 20 บาท') + '</svg>';
+}
+function svgPct() {
+  let s = svgOpen(150, 'แถบร้อยละ 25 ของทั้งหมด');
+  s += segs(20, 44, 75, 46, 1, 'sv-ma') + `<rect class="sv-soft" x="95" y="44" width="225" height="46"/>`;
+  return s + txt(57, 34, '25%') + txt(208, 34, '75%') + dim(20, 108, 320, 108) + txt(170, 136, 'ทั้งหมด = 100%') + '</svg>';
+}
+function svgProfit() {
+  let s = svgOpen(150, 'แถบเทียบราคาทุนกับราคาขาย');
+  s += `<rect class="sv-lo" x="80" y="18" width="180" height="40"/><rect class="sv-lo" x="80" y="78" width="180" height="40"/><rect class="sv-ma" x="260" y="78" width="54" height="40"/>`;
+  return s + txt(70, 44, 'ทุน', { a: 'end' }) + txt(70, 104, 'ขาย', { a: 'end' }) + txt(287, 70, 'กำไร') + line(260, 14, 260, 124, 'sv-dash') + cap(180, 143, 'กำไรคิดเทียบกับราคาทุนเสมอ') + '</svg>';
+}
+function svgBalance() {
+  let s = svgOpen(170, 'ตาชั่งสองแขนที่สมดุล แทนสมการ');
+  s += `<polygon class="sv-lo" points="170,56 150,150 190,150"/><rect class="sv-ma" x="40" y="50" width="260" height="9" rx="4"/>`;
+  s += box(48, 14, 76, 34, 'sv-soft', ['3x + 7']) + box(222, 14, 60, 34, 'sv-soft', ['31']) + txt(170, 38, '=');
+  return s + cap(170, 166, 'ทำอะไรกับข้างหนึ่ง ต้องทำกับอีกข้างด้วย') + '</svg>';
+}
+function svgSpeed() {
+  let s = svgOpen(150, 'รถวิ่งจากจุดเริ่มถึงปลายทาง แสดงระยะทาง เวลา และอัตราเร็ว');
+  s += line(20, 90, 320, 90) + `<rect class="sv-lo" x="30" y="60" width="54" height="18" rx="5"/><rect class="sv-lo" x="42" y="48" width="28" height="14" rx="4"/><circle class="sv-dot" cx="43" cy="80" r="7"/><circle class="sv-dot" cx="72" cy="80" r="7"/>`;
+  return s + arrow(94, 66, 164, 66, 'fo') + txt(174, 71, 'อัตราเร็ว v', { a: 'start', c: 'sv-tf' }) + dim(20, 108, 320, 108) + txt(170, 136, 'ระยะทาง s ใช้เวลา t') + '</svg>';
+}
+const L1 = {
+  prop: { title: 'สัดส่วน', svg: svgRatio(), intro: 'อัตราส่วนบอกว่าของสองอย่างมีมากน้อยเทียบกันเท่าไร ถ้าอัตราส่วนสองอันเท่ากัน เรียกว่าสัดส่วน และคูณไขว้กันจะได้เท่ากัน',
+    formula: M(`${frac('a', 'b')} = ${frac('c', 'd')} ⟹ a × d = b × c`), symbols: [['a : b', 'อ่านว่า a ต่อ b เขียนเป็นเศษส่วนได้']], tip: 'เรียงของชนิดเดียวกันไว้ตำแหน่งเดียวกันทั้งสองข้าง เช่น น้ำตาลอยู่บนทั้งคู่' },
+  share: { title: 'แบ่งตามอัตราส่วน', svg: svgShare(), intro: 'ให้คิดเป็น "ส่วน" ก่อน เอาตัวเลขในอัตราส่วนบวกกันจะได้จำนวนส่วนทั้งหมด แล้วหาว่า 1 ส่วนเท่ากับเท่าไร',
+    formula: M(`1 ส่วน = ${frac('ทั้งหมด', 'จำนวนส่วนรวม')}`), symbols: [['2 : 3', 'คนแรกได้ 2 ส่วน คนที่สองได้ 3 ส่วน รวม 5 ส่วน']], tip: 'ตรวจคำตอบได้โดยบวกส่วนแบ่งของทุกคน ต้องเท่ากับทั้งหมด' },
+  pct: { title: 'ร้อยละ', svg: svgPct(), intro: 'ร้อยละหรือเปอร์เซ็นต์ คือเทียบกับ 100 เช่น ร้อยละ 25 แปลว่า 25 จากทุกๆ 100',
+    formula: M(`ร้อยละ p ของ A = ${frac('p', 100)} × A`), symbols: [['p', 'ตัวเลขร้อยละ'], ['A', 'จำนวนทั้งหมด']], tip: 'ลดราคา 20% แปลว่าจ่ายจริง 80% ของราคาเต็ม' },
+  profit: { title: 'กำไรและขาดทุน', svg: svgProfit(), intro: 'กำไรคือส่วนที่ขายได้มากกว่าทุน ขาดทุนคือส่วนที่ขายได้น้อยกว่าทุน เมื่อคิดเป็นร้อยละให้เทียบกับราคาทุน',
+    formula: M(`ร้อยละกำไร = ${frac('กำไร', 'ทุน')} × 100`), symbols: [['กำไร', 'ราคาขาย − ราคาทุน'], ['ขาดทุน', 'ราคาทุน − ราคาขาย']], wide: true, tip: 'อย่าหารด้วยราคาขาย ต้องหารด้วยราคาทุน' },
+  word: { title: 'เปลี่ยนเรื่องเป็นสมการ', svg: svgBalance(), intro: 'ให้ x แทนสิ่งที่ยังไม่รู้ แล้วเขียนเรื่องที่โจทย์เล่าเป็นสมการทีละประโยค สมการเหมือนตาชั่งที่สองข้างหนักเท่ากัน',
+    formula: M(`ให้ ${X} → เขียนสมการ → แก้ → ตรวจ`), wide: true, symbols: [['"เป็น 3 เท่าของ"', 'คูณ 3'], ['"มากกว่าอยู่ 5"', 'บวก 5'], ['"รวมกันได้"', 'บวกกัน แล้วเท่ากับ']], tip: 'ได้คำตอบแล้วลองอ่านโจทย์ซ้ำโดยใส่ตัวเลขลงไป ถ้าเรื่องเป็นจริงแปลว่าถูก และดูด้วยว่าโจทย์ถามอะไร' },
+  speed: { title: 'อัตราเร็ว ระยะทาง เวลา', svg: svgSpeed(), intro: 'อัตราเร็วบอกว่าใน 1 ชั่วโมงไปได้ไกลเท่าไร ถ้ารู้สองค่าก็หาค่าที่สามได้',
+    formula: M(`${I('s')} = ${I('v')} × ${I('t')}`), symbols: [[I('s'), 'ระยะทาง (กิโลเมตร)'], [I('v'), 'อัตราเร็ว (กิโลเมตรต่อชั่วโมง)'], [I('t'), 'เวลา (ชั่วโมง)']], tip: '30 นาที = 0.5 ชั่วโมง ต้องแปลงนาทีเป็นชั่วโมงก่อนคำนวณ' }
+};
+const BAHT = ['บาท'];
+g.rProp = rng => {
+  const a = rng.int(2, 7), b = rng.int(2, 9), k = rng.int(3, 12); if (a === b || E.gcd(a, b) !== 1) return null;
+  const [u, w, p, q] = rng.pick([['น้ำตาล', 'แป้ง', 'ถ้วย', 'ทำขนมใช้'], ['สีแดง', 'สีขาว', 'กระป๋อง', 'ผสมสีใช้'], ['ปูน', 'ทราย', 'ถัง', 'ผสมปูนใช้']]);
+  const c = a * k, x = b * k;
+  return base({ topic: 'สัดส่วน', pre: `${X} =`, unit: p, units: [p], ask: `${q}${u}ต่อ${w}เป็น ${a}&nbsp;:&nbsp;${b} ถ้าใช้${u} ${c} ${p} ต้องใช้${w}กี่${p}`, eq: `${frac(a, b)} = ${frac(c, X)}`, ans: [ri(x)],
+    hints: [`${u}อยู่ข้างบนทั้งสองข้าง ${w}อยู่ข้างล่างทั้งสองข้าง แล้วคูณไขว้`, `คูณไขว้ได้ ${a} × ${'x'} = ${b} × ${c}`],
+    steps: [['เขียนเป็นสัดส่วน', M(`${frac(a, b)} = ${frac(c, X)}`)], ['คูณไขว้', M(`${a} × ${X} = ${b} × ${c} = ${b * c}`)], [`หารทั้งสองข้างด้วย ${a}`, M(`${X} = ${frac(b * c, a)} = ${x}`)]],
+    verify: v => eq(mul(ri(a), v), ri(b * c)), lesson: L1.prop });
+};
+g.rShare = rng => {
+  const a = rng.int(1, 5), b = rng.int(2, 7); if (a >= b || E.gcd(a, b) !== 1) return null;
+  const one = rng.pick([20, 25, 30, 40, 50, 60]), T = (a + b) * one, big = rng.chance(0.5), n = big ? b : a;
+  return base({ topic: 'แบ่งตามอัตราส่วน', pre: 'ได้', unit: 'บาท', units: BAHT, ask: `แบ่งเงิน ${T} บาท ให้น้องและพี่ในอัตราส่วน ${a}&nbsp;:&nbsp;${b}<br>${big ? 'พี่' : 'น้อง'}ได้เงินกี่บาท`, eq: board(`น้อง : พี่ = ${a} : ${b}`), ans: [ri(n * one)],
+    hints: ['รวมจำนวนส่วนทั้งหมดก่อน แล้วหาว่า 1 ส่วนเท่ากับกี่บาท', `มีทั้งหมด ${a} + ${b} = ${a + b} ส่วน เอา ${T} หารด้วย ${a + b}`],
+    steps: [['รวมจำนวนส่วน', M(`${a} + ${b} = ${a + b} ส่วน`)], ['หา 1 ส่วน', M(`${frac(T, a + b)} = ${one} บาท`)], [`${big ? 'พี่' : 'น้อง'}ได้ ${n} ส่วน`, M(`${n} × ${one} = ${n * one} บาท`)]],
+    verify: v => eq(mul(v, ri(a + b)), ri(T * n)), lesson: L1.share });
+};
+g.rPct = rng => {
+  const p = rng.pick([5, 10, 15, 20, 25, 30, 40]), A = rng.pick([120, 160, 200, 240, 300, 400, 500, 600, 800]), t = p * A / 100; if (t % 1) return null;
+  if (rng.chance(0.5)) return base({ topic: 'ร้อยละ', pre: 'จ่าย', unit: 'บาท', units: BAHT, ask: `เสื้อราคา ${A} บาท ลดราคา ${p}% ต้องจ่ายเงินกี่บาท`, eq: board(`${A} บาท ลด ${p}%`), ans: [ri(A - t)],
+    hints: ['หาส่วนที่ลดก่อน แล้วเอาไปลบจากราคาเต็ม', `ส่วนที่ลดคือ ${p}/100 × ${A} = ${t} บาท`],
+    steps: [['หาส่วนลด', M(`${frac(p, 100)} × ${A} = ${t} บาท`)], ['ลบออกจากราคาเต็ม', M(`${A} ${MINUS} ${t} = ${A - t} บาท`)]], verify: v => eq(mul(v, ri(100)), ri(A * (100 - p))), lesson: L1.pct });
+  return base({ topic: 'ร้อยละ', pre: 'มี', unit: 'คน', units: ['คน'], ask: `นักเรียน ${A} คน มาโรงเรียนด้วยรถเมล์ร้อยละ ${p} มีนักเรียนที่มาด้วยรถเมล์กี่คน`, eq: board(`ร้อยละ ${p} ของ ${A}`), ans: [ri(t)],
+    hints: ['ร้อยละ p ของ A คือ p/100 คูณ A', `เอา ${p} คูณ ${A} แล้วหารด้วย 100`],
+    steps: [['เขียนร้อยละเป็นเศษส่วน', M(`${frac(p, 100)} × ${A}`)], ['คำนวณ', M(`${frac(p * A, 100)} = ${t} คน`)]], verify: v => eq(mul(v, ri(100)), ri(A * p)), lesson: L1.pct });
+};
+g.rProfit = rng => {
+  const c = rng.pick([80, 120, 150, 200, 250, 400, 500]), p = rng.pick([5, 10, 15, 20, 25, 30, 40]), d = c * p / 100; if (d % 1) return null;
+  const up = rng.chance(0.6), s = up ? c + d : c - d, w = up ? 'กำไร' : 'ขาดทุน';
+  return base({ topic: 'กำไรและขาดทุน', pre: 'ร้อยละ', unit: '', units: ['%'], ask: `ซื้อของมาราคา ${c} บาท ขายไป ${s} บาท ${w}ร้อยละเท่าใด`, eq: board(`ทุน ${c} → ขาย ${s}`), ans: [ri(p)],
+    hints: [`หาว่า${w}กี่บาทก่อน แล้วเทียบกับราคาทุน`, `${w} ${d} บาท เอา ${d} หารด้วย ${c} แล้วคูณ 100`],
+    steps: [[`หา${w}เป็นบาท`, M(up ? `${s} ${MINUS} ${c} = ${d}` : `${c} ${MINUS} ${s} = ${d}`)], ['เทียบกับราคาทุน แล้วคูณ 100', M(`${frac(d, c)} × 100 = ${p}`)]],
+    verify: v => eq(mul(v, ri(c)), ri(100 * Math.abs(s - c))), lesson: L1.profit });
+};
+g.rWord = rng => {
+  const mk = (ask, eqn, ans, h2, steps, verify, unit, pre) => base({ topic: 'โจทย์ปัญหาสมการ', pre: pre || 'ตอบ', unit, units: [unit], ask, eq: board(eqn), ans: [ri(ans)],
+    hints: ['ให้ x แทนสิ่งที่ยังไม่รู้ แล้วเปลี่ยนประโยคในโจทย์เป็นสมการ', h2], steps, verify, lesson: L1.word });
+  switch (rng.int(0, 3)) {
+    case 0: { const a = rng.int(2, 6), x = rng.int(4, 15), b = rng.int(3, 20), t = a * x + b;
+      return mk(`${a} เท่าของจำนวนหนึ่ง บวกกับ ${b} ได้ผลลัพธ์เป็น ${t}<br>จำนวนนั้นคือเท่าใด`, `${a} เท่า บวก ${b} ได้ ${t}`, x, `ให้จำนวนนั้นคือ x จะได้ ${a}x + ${b} = ${t}`,
+        [['ให้จำนวนนั้นคือ x เขียนสมการ', M(`${lin(a, b)} = ${t}`)], [`ลบ ${b} ทั้งสองข้าง`, M(`${a}${X} = ${t - b}`)], [`หารทั้งสองข้างด้วย ${a}`, M(`${X} = ${frac(t - b, a)} = ${x}`)]], v => eq(add(mul(ri(a), v), ri(b)), ri(t)), ''); }
+    case 1: { const n = rng.int(3, 8), x = rng.int(6, 25), y = rng.pick([10, 15, 20, 25, 30]), t = n * x + y;
+      return mk(`ซื้อสมุด ${n} เล่ม ราคาเล่มละเท่ากัน กับปากกา 1 ด้ามราคา ${y} บาท จ่ายทั้งหมด ${t} บาท สมุดราคาเล่มละกี่บาท`, `สมุด ${n} เล่ม + ${y} = ${t}`, x, `ให้สมุดราคาเล่มละ x บาท จะได้ ${n}x + ${y} = ${t}`,
+        [['ให้สมุดราคาเล่มละ x บาท เขียนสมการ', M(`${lin(n, y)} = ${t}`)], [`ลบ ${y} ทั้งสองข้าง`, M(`${n}${X} = ${t - y}`)], [`หารทั้งสองข้างด้วย ${n}`, M(`${X} = ${frac(t - y, n)} = ${x}`)]], v => eq(add(mul(ri(n), v), ri(y)), ri(t)), 'บาท'); }
+    case 2: { const x = rng.int(8, 16), d = rng.int(22, 34), t = 2 * x + d;
+      return mk(`พ่ออายุมากกว่าลูก ${d} ปี อายุของสองคนรวมกันได้ ${t} ปี ลูกอายุกี่ปี`, `พ่อ + ลูก = ${t} ปี`, x, `ให้ลูกอายุ x ปี พ่ออายุ x + ${d} ปี รวมกันได้ ${t}`,
+        [['ให้ลูกอายุ x ปี พ่ออายุ x + ' + d + ' ปี เขียนสมการ', M(`${X} + (${X} + ${d}) = ${t}`)], ['รวมพจน์ที่มี x', M(`2${X} + ${d} = ${t}`)], [`ลบ ${d} ทั้งสองข้าง แล้วหารด้วย 2`, M(`${X} = ${frac(t - d, 2)} = ${x}`)]], v => eq(add(v, add(v, ri(d))), ri(t)), 'ปี'); }
+    default: { const x = rng.int(5, 18), d = rng.int(2, 9), t = 2 * (2 * x + d);
+      return mk(`สี่เหลี่ยมผืนผ้ามีด้านยาวยาวกว่าด้านกว้าง ${d} เซนติเมตร ความยาวรอบรูป ${t} เซนติเมตร ด้านกว้างยาวกี่เซนติเมตร`, `รอบรูป = ${t} ซม.`, x, `ให้ด้านกว้าง x ด้านยาว x + ${d} ความยาวรอบรูปคือ 2 × (กว้าง + ยาว)`,
+        [['ให้ด้านกว้าง x ซม. ด้านยาว x + ' + d + ' ซม. เขียนสมการ', M(`2(${X} + ${X} + ${d}) = ${t}`)], ['หารทั้งสองข้างด้วย 2', M(`2${X} + ${d} = ${t / 2}`)], [`ลบ ${d} ทั้งสองข้าง แล้วหารด้วย 2`, M(`${X} = ${frac(t / 2 - d, 2)} = ${x}`)]], v => eq(mul(ri(2), add(v, add(v, ri(d)))), ri(t)), 'เซนติเมตร'); }
+  }
+};
+g.rSpeed = rng => {
+  const v = rng.pick([40, 50, 60, 70, 80, 90]), t2 = rng.int(3, 8), t = R(t2, 2), s = mul(ri(v), t); if (!E.isInt(s)) return null;
+  const T = E.dec(t), S = E.dec(s), k = rng.int(0, 2);
+  const who = rng.pick(['รถยนต์', 'รถตู้', 'รถทัวร์']);
+  const o = [
+    [`${who}วิ่งด้วยอัตราเร็ว ${v} กิโลเมตรต่อชั่วโมง เป็นเวลา ${T} ชั่วโมง ไปได้ไกลกี่กิโลเมตร`, `${v} กม./ชม. × ${T} ชม.`, s, 'กิโลเมตร', ['km', 'กม.', 'กิโลเมตร'], I('s'), M(`${I('s')} = ${I('v')} × ${I('t')}`), M(`${I('s')} = ${v} × ${T} = ${S}`), `เอา ${v} คูณ ${T}`, x => eq(div(x, t), ri(v))],
+    [`${who}วิ่งด้วยอัตราเร็ว ${v} กิโลเมตรต่อชั่วโมง ระยะทาง ${S} กิโลเมตร ใช้เวลากี่ชั่วโมง`, `${S} กม. ที่ ${v} กม./ชม.`, t, 'ชั่วโมง', ['ชม.', 'ชั่วโมง'], I('t'), M(`${I('t')} = ${frac(I('s'), I('v'))}`), M(`${I('t')} = ${frac(S, v)} = ${T}`), `เอา ${S} หารด้วย ${v}`, x => eq(mul(x, ri(v)), s)],
+    [`${who}วิ่งได้ระยะทาง ${S} กิโลเมตร ในเวลา ${T} ชั่วโมง มีอัตราเร็วเฉลี่ยกี่กิโลเมตรต่อชั่วโมง`, `${S} กม. ใน ${T} ชม.`, ri(v), 'กม./ชม.', ['กม./ชม.', 'km/h', 'กิโลเมตรต่อชั่วโมง'], I('v'), M(`${I('v')} = ${frac(I('s'), I('t'))}`), M(`${I('v')} = ${frac(S, T)} = ${v}`), `เอา ${S} หารด้วย ${T}`, x => eq(mul(x, t), s)]
+  ][k];
+  return base({ topic: 'อัตราเร็ว', dec: true, ask: o[0], eq: board(o[1]), ans: [o[2]], unit: o[3], units: o[4], pre: `${o[5]} =`,
+    hints: ['ใช้ s = v × t แล้วดูว่าโจทย์ถามตัวไหน', o[8]], steps: [['เลือกสูตรและจัดรูป', o[6]], ['แทนค่าและคำนวณ', o[7]]], verify: o[9], lesson: L1.speed });
+};
+
+/* ================= ม.4 เพิ่มเติม ================= */
+const f_ = I('f') + '&#8202;', g_ = I('g') + '&#8202;';
+function svgFunc() {
+  let s = svgOpen(130, 'เครื่องฟังก์ชัน ใส่ 3 เข้าไปได้ 7 ออกมา');
+  s += txt(40, 70, 'x = 3') + arrow(68, 65, 112, 65, 'lo') + box(118, 34, 108, 62, 'sv-lo', ['f(x)', '2x + 1']) + arrow(232, 65, 276, 65, 'fo') + txt(306, 70, '7', { c: 'sv-tf' });
+  return s + cap(170, 122, 'ใส่ 3 → คูณ 2 แล้วบวก 1 → ได้ 7') + '</svg>';
+}
+function svgComp() {
+  let s = svgOpen(130, 'เครื่องฟังก์ชันสองเครื่องต่อกัน');
+  s += txt(18, 65, 'x') + arrow(30, 60, 62, 60, 'lo') + box(68, 34, 66, 52, 'sv-lo', ['f']) + arrow(140, 60, 196, 60, 'lo') + txt(167, 48, 'f(x)') + box(202, 34, 66, 52, 'sv-ma', ['g']) + arrow(274, 60, 300, 60, 'fo');
+  return s + txt(318, 65, '?', { c: 'sv-tf' }) + cap(170, 116, 'f ทำก่อน แล้วส่งผลให้ g ทำต่อ') + '</svg>';
+}
+function svgInv() {
+  let s = svgOpen(140, 'ฟังก์ชันไปข้างหน้าและฟังก์ชันผกผันย้อนกลับ');
+  s += box(16, 42, 66, 56, 'sv-soft', ['x']) + box(258, 42, 66, 56, 'sv-soft', ['y']) + arrow(90, 56, 250, 56, 'fo') + arrow(250, 86, 90, 86, 'lo');
+  return s + txt(170, 44, 'f', { c: 'sv-tf' }) + txt(170, 112, 'f ผกผัน', { c: 'sv-tl' }) + cap(170, 134, 'ผกผัน คือเดินย้อนจาก y กลับไปหา x') + '</svg>';
+}
+function svgExp() {
+  let s = svgOpen(200, 'กราฟของ y เท่ากับ 2 ยกกำลัง x');
+  const px = x => 150 + x * 42, py = y => 170 - y * 17;
+  s += line(20, 170, 322, 170) + line(150, 10, 150, 184);
+  let d = ''; for (let x = -3; x <= 3.12; x += 0.1) d += `${d ? 'L' : 'M'}${rd(px(x))},${rd(py(Math.pow(2, x)))}`;
+  s += `<path class="sv-curve" d="${d}"/>`;
+  [[0, 1], [1, 2], [2, 4], [3, 8]].forEach(([x, y]) => { s += `<circle class="sv-ma" cx="${px(x)}" cy="${py(y)}" r="5"/>` + txt(px(x) + 10, py(y) + 12, `(${x}, ${y})`, { a: 'start' }); });
+  return s + txt(60, 60, 'y = 2ˣ') + '</svg>';
+}
+function svgLog() {
+  let s = svgOpen(150, 'รูปเลขยกกำลังกับรูปลอการิทึมบอกเรื่องเดียวกัน');
+  s += box(14, 34, 128, 60, 'sv-lo', ['2³ = 8', 'ยกกำลัง'], { lh: 22 }) + box(198, 34, 128, 60, 'sv-ma', ['log₂ 8 = 3', 'ลอการิทึม'], { lh: 22 }) + arrow(148, 54, 192, 54, 'fo') + arrow(192, 78, 148, 78, 'lo');
+  return s + cap(170, 124, 'log₂ 8 ถามว่า "2 ยกกำลังอะไรได้ 8"') + '</svg>';
+}
+const powF = M(`${I('a')}${sup(I('m'))} = ${I('a')}${sup(I('n'))} ⟹ ${I('m')} = ${I('n')}`);
+const L4 = {
+  fx: { title: 'ค่าของฟังก์ชัน', svg: svgFunc(), intro: 'ฟังก์ชันเหมือนเครื่องจักร ใส่ตัวเลขเข้าไปหนึ่งตัว ได้ผลออกมาหนึ่งตัว การหา f(3) คือเอา 3 ไปแทน x ทุกตำแหน่ง', formula: M(`${f_}(${I('a')}) = แทน ${X} ด้วย ${I('a')}`),
+    symbols: [['f(x)', 'อ่านว่า เอฟเอกซ์ ไม่ใช่ f คูณ x']], tip: 'ถ้าแทนด้วยจำนวนลบ ให้ใส่วงเล็บเสมอ เช่น (−3)² = 9 แต่ −3² = −9' },
+  comp: { title: 'ฟังก์ชันประกอบ', svg: svgComp(), intro: 'ฟังก์ชันประกอบคือเอาเครื่องสองเครื่องมาต่อกัน ผลจากเครื่องแรกกลายเป็นตัวที่ใส่เข้าเครื่องที่สอง', formula: M(`(${g_} ∘ ${f_})(${X}) = ${g_}(${f_}(${X}))`),
+    symbols: [['g ∘ f', 'ตัวที่อยู่ติด x (ตัวขวา) ทำก่อน คือ f ทำก่อน g']], tip: 'ทำจากข้างในออกข้างนอก หา f ให้เป็นตัวเลขก่อน แล้วค่อยใส่ใน g' },
+  inv: { title: 'ฟังก์ชันผกผัน', svg: svgInv(), intro: 'ฟังก์ชันผกผันทำงานย้อนกลับ ถ้า f เปลี่ยน 3 เป็น 7 ฟังก์ชันผกผันจะเปลี่ยน 7 กลับเป็น 3', formula: M(`${f_}${sup(MINUS + '1')}(${I('k')}) = ${X} ⟺ ${f_}(${X}) = ${I('k')}`),
+    symbols: [[`f${sup(MINUS + '1')}`, 'ฟังก์ชันผกผันของ f ไม่ใช่ 1 ส่วน f']], tip: 'ไม่ต้องหาสูตรผกผันก็ได้ แค่ตั้ง f(x) ให้เท่ากับตัวเลขที่ให้มา แล้วแก้สมการ' },
+  exp: { title: 'สมการเอกซ์โพเนนเชียล', svg: svgExp(), intro: 'เอกซ์โพเนนเชียลคือมี x อยู่ที่เลขชี้กำลัง วิธีแก้คือทำให้ฐานทั้งสองข้างเหมือนกัน แล้วเลขชี้กำลังจะต้องเท่ากัน', formula: powF,
+    symbols: [[I('a'), 'ฐาน เป็นจำนวนบวกที่ไม่ใช่ 1'], [`a${sup(MINUS + I('n'))}`, 'เท่ากับ 1 ส่วน aⁿ']], tip: 'เลขชี้กำลังติดลบไม่ได้ทำให้ค่าติดลบ แต่ทำให้กลับเป็นเศษส่วน เช่น 2⁻³ = 1/8' },
+  log: { title: 'ลอการิทึม', svg: svgLog(), intro: 'ลอการิทึมคือคำถามว่า "ต้องยกกำลังเท่าไร" จึงเปลี่ยนไปมากับรูปเลขยกกำลังได้เสมอ', formula: M(`log${sub(I('b'))} ${I('V')} = ${I('k')} ⟺ ${I('b')}${sup(I('k'))} = ${I('V')}`),
+    symbols: [[I('b'), 'ฐานของลอการิทึม'], [I('V'), 'จำนวนที่อยู่หลัง log ต้องเป็นบวก'], [I('k'), 'เลขชี้กำลัง คือค่าของ log']], tip: 'log ของ 1 เป็น 0 เสมอ และ log ของเศษส่วนที่น้อยกว่า 1 เป็นค่าลบ (เมื่อฐานมากกว่า 1)' }
+};
+const withL = (q, L) => { if (q) { q.lesson = L; q.hints = [L === L4.exp ? 'เขียนตัวเลขทุกตัวให้เป็นกำลังของฐานเดียวกันก่อน' : 'เปลี่ยนจากรูป log เป็นรูปเลขยกกำลังก่อน', q.hint]; } return q; };
+const quad = (a, b, c) => sum([[a, X + sup(2)], [b, X], [c, null]]);
+g.fVal = rng => {
+  const a = rng.pick([1, 1, 2, 3, -1, -2]), b = rng.nz(-6, 6), c = rng.nz(-9, 9), k = rng.nz(-5, 5), y = a * k * k + b * k + c;
+  const A = a === 1 ? '' : a === -1 ? MINUS : nn(a);
+  return base({ topic: 'ค่าของฟังก์ชัน', pre: `${f_}(${nn(k)}) =`, ask: `กำหนด ${f_}(${X}) ดังนี้ จงหา ${f_}(${nn(k)})`, eq: `${f_}(${X}) = ${quad(a, b, c)}`, ans: [ri(y)],
+    hints: [`แทน x ทุกตัวด้วย ${pn(k)}`, `ยกกำลังสองก่อน ${pn(k)}² = ${k * k} แล้วค่อยคูณและบวก`],
+    steps: [[`แทน x ด้วย ${nn(k)} ทุกตำแหน่ง`, M(`${A}(${nn(k)})${sup(2)} ${b < 0 ? MINUS : '+'} ${Math.abs(b) === 1 ? '' : Math.abs(b)}(${nn(k)}) ${c < 0 ? MINUS : '+'} ${Math.abs(c)}`)], ['ยกกำลังและคูณก่อน', M(sum([[a * k * k, null], [b * k, null], [c, null]]))], ['บวกลบกัน', M(nn(y))]],
+    verify: v => eq(rsub(v, ri(c)), mul(ri(k), add(mul(ri(a), ri(k)), ri(b)))), lesson: L4.fx });
+};
+g.fComp = rng => {
+  const a = rng.int(2, 5), b = rng.nz(-7, 7), c = rng.nz(-6, 6), k = rng.nz(-4, 5), u = a * k + b; if (Math.abs(u) > 12 || u === 0) return null;
+  const y = u * u + c;
+  return base({ topic: 'ฟังก์ชันประกอบ', pre: 'ตอบ', ask: `กำหนด ${f_} และ ${g_} ดังนี้ จงหา (${g_} ∘ ${f_})(${nn(k)})`, eq: `${f_}(${X}) = ${lin(a, b)}<br>${g_}(${X}) = ${quad(1, 0, c)}`, ans: [ri(y)],
+    hints: ['f อยู่ติดกับตัวเลข จึงทำ f ก่อน แล้วเอาผลไปใส่ใน g', `f(${nn(k)}) = ${nn(u)} จากนั้นหา g(${nn(u)})`],
+    steps: [[`หา f(${nn(k)}) ก่อน`, M(`${f_}(${nn(k)}) = ${a}(${nn(k)}) ${b < 0 ? MINUS : '+'} ${Math.abs(b)} = ${nn(u)}`)], [`เอา ${nn(u)} ไปใส่ใน g`, M(`${g_}(${nn(u)}) = (${nn(u)})${sup(2)} ${c < 0 ? MINUS : '+'} ${Math.abs(c)} = ${nn(y)}`)]],
+    verify: v => eq(rsub(v, ri(c)), pow(add(mul(ri(a), ri(k)), ri(b)), 2)), lesson: L4.comp });
+};
+g.fInv = rng => {
+  const a = rng.pick([2, 3, 4, 5, 6, -2, -3]), b = rng.nz(-9, 9), x = rng.nz(-8, 9), k = a * x + b;
+  return base({ topic: 'ฟังก์ชันผกผัน', pre: 'ตอบ', ask: `กำหนด ${f_}(${X}) ดังนี้ จงหา ${f_}${sup(MINUS + '1')}(${nn(k)})`, eq: `${f_}(${X}) = ${lin(a, b)}`, ans: [ri(x)],
+    hints: [`ถามว่าต้องใส่ x เท่าไร จึงจะได้ f(x) = ${nn(k)}`, `ตั้งสมการ ${lin(a, b)} = ${nn(k)} แล้วแก้หา x`],
+    steps: [[`ตั้ง f(x) ให้เท่ากับ ${nn(k)}`, M(`${lin(a, b)} = ${nn(k)}`)], [b < 0 ? `บวก ${-b} ทั้งสองข้าง` : `ลบ ${b} ทั้งสองข้าง`, M(`${nn(a)}${X} = ${nn(k - b)}`)], [`หารทั้งสองข้างด้วย ${nn(a)}`, M(`${X} = ${nn(x)}`)]],
+    verify: v => eq(add(mul(ri(a), v), ri(b)), ri(k)), lesson: L4.inv });
+};
+g.fExp = rng => withL(g.powEq(rng, { lin: true, negV: rng.chance(0.5) }), L4.exp);
+g.fLogV = rng => {
+  const r = rng.pick([2, 3, 5]), p = rng.pick([1, 1, 2, 3]), q = rng.nz(-4, 6), b = r ** p, V = q > 0 ? ri(r ** q) : R(1, r ** -q);
+  if (b > 27 || r ** Math.abs(q) > 700 || (p > 1 && E.gcd(p, q) === p && q !== p * 2)) return null;
+  const a = R(q, p), rp = n => r + (n === 1 ? '' : sup(nn(n)));
+  const steps = [['ให้ค่าของ log เป็น k แล้วเปลี่ยนเป็นรูปเลขยกกำลัง', M(`${b}${sup(I('k'))} = ${rHtml(V)}`)]];
+  if (p > 1) steps.push([`เขียนทั้งสองข้างเป็นกำลังของ ${r}`, M(`(${rp(p)})${sup(I('k'))} = ${rp(q)} ⟹ ${r}${sup(p + I('k'))} = ${rp(q)}`)], ['เลขชี้กำลังต้องเท่ากัน', M(`${p}${I('k')} = ${nn(q)} ⟹ ${I('k')} = ${rHtml(a)}`)]);
+  else steps.push([`เขียนทางขวาเป็นกำลังของ ${r}`, M(`${r}${sup(I('k'))} = ${r}${sup(nn(q))}`)], ['เลขชี้กำลังต้องเท่ากัน', M(`${I('k')} = ${nn(q)}`)]);
+  return base({ topic: 'ค่าของลอการิทึม', pre: 'ค่า =', ask: 'จงหาค่าของลอการิทึมต่อไปนี้ ตอบเป็นจำนวนเต็มหรือเศษส่วน', eq: `log${sub(b)} ${rHtml(V)} = ?`, ans: [a],
+    hints: [`log ถามว่า ${b} ต้องยกกำลังเท่าไร จึงได้จำนวนที่อยู่ข้างหลัง`, p > 1 ? `เขียนทั้งสองจำนวนเป็นกำลังของ ${r} ก่อน โดย ${b} = ${rp(p)}` : `ลองเขียนจำนวนข้างหลังเป็นกำลังของ ${r}`], steps,
+    verify: v => eq(pow(ri(b), v.n), pow(V, v.d)), lesson: L4.log });
+};
+g.fLogE = rng => withL(g.logEq(rng, { a: [1, 3] }), L4.log);
+})(globalThis);
+
+/* gens-sci1.js
+   วิทย์ ม.1: ความร้อนและบรรยากาศ 6 ข้อ (คำนวณ 4 ข้อ + ข้อเลือกตอบ 2 ข้อ)
+   ข้อเลือกตอบเขียนไว้เองทั้งหมดใน BANK_* ตรวจด้วยโค้ดไม่ได้ แก้ข้อความหรือเพิ่มข้อได้ตรงนั้น
+   รูปแบบ: [คำถาม, [คำตอบที่ถูก, ตัวหลอก, ตัวหลอก, ตัวหลอก], เหตุผล] ตัวแรกคือข้อถูกเสมอ ระบบสลับตำแหน่งให้เอง */
+(function (G) {
+'use strict';
+const E = G.EQ;
+const { R, ri, add, mul, div, eq, sub: rsub } = E;
+const { MINUS, I, frac, M, nn } = E.h;
+const g = E.gen;
+const { rd, svgOpen, txt, line, arrow } = E.svg;
+const { D, F, box, cap, beaker } = E.kit;
+const base = o => Object.assign({ search: false, dec: true }, o);
+const board = s => `<span class="given">${s}</span>`;
+
+const thermo = (x, lv, top, bot, name) => `<rect class="sv-glassb" x="${x - 9}" y="24" width="18" height="120" rx="9"/><rect class="sv-f-fo" x="${x - 4}" y="${rd(140 - lv * 100)}" width="8" height="${rd(lv * 100 + 14)}"/><circle class="sv-f-fo" cx="${x}" cy="158" r="14"/>` +
+  txt(x + 16, 46, top, { a: 'start' }) + txt(x + 16, 146, bot, { a: 'start' }) + txt(x, 194, name) + line(x - 9, 40, x + 12, 40) + line(x - 9, 140, x + 12, 140);
+const svgCK = () => svgOpen(204, 'เทอร์โมมิเตอร์เซลเซียสเทียบกับเคลวิน') + thermo(80, 1, '100', '0', 'เซลเซียส °C') + thermo(230, 1, '373', '273', 'เคลวิน K') + cap(166, 14, 'น้ำเดือด (บน)  น้ำแข็งละลาย (ล่าง)') + '</svg>';
+const svgCF = () => svgOpen(204, 'เทอร์โมมิเตอร์เซลเซียสเทียบกับฟาเรนไฮต์') + thermo(80, 1, '100', '0', 'เซลเซียส °C') + thermo(230, 1, '212', '32', 'ฟาเรนไฮต์ °F') + cap(166, 14, 'น้ำเดือด (บน)  น้ำแข็งละลาย (ล่าง)') + '</svg>';
+const flame = (x, y) => `<path class="sv-f-fo" d="M${x},${y} q-16,-16 0,-38 q16,22 0,38 z"/>`;
+const svgHeat = () => svgOpen(180, 'ต้มน้ำในบีกเกอร์ อุณหภูมิสูงขึ้น') + beaker(60, 20, 110, 88, 0.75, 0) + txt(115, 84, 'น้ำ m กรัม') + flame(90, 152) + flame(115, 152) + flame(140, 152) +
+  arrow(216, 104, 216, 40, 'fo') + txt(230, 56, 'อุณหภูมิ', { a: 'start' }) + txt(230, 80, 'เพิ่มขึ้น Δt', { a: 'start' }) + cap(170, 176, 'ให้ความร้อน Q แคลอรี') + '</svg>';
+const svgLatent = () => svgOpen(150, 'น้ำแข็งเป็นน้ำ และน้ำเป็นไอน้ำ') + box(6, 40, 82, 50, 'sv-lo', ['น้ำแข็ง', '0 °C']) + box(129, 40, 82, 50, 'sv-soft', ['น้ำ']) + box(252, 40, 82, 50, 'sv-ma', ['ไอน้ำ', '100 °C']) +
+  arrow(92, 65, 125, 65, 'fo') + arrow(215, 65, 248, 65, 'fo') + txt(108, 28, '80 cal/g', { c: 'sv-tf' }) + txt(232, 28, '540 cal/g', { c: 'sv-tf' }) + cap(170, 124, 'ระหว่างเปลี่ยนสถานะ อุณหภูมิคงที่') + '</svg>';
+function svgTransfer() {
+  let s = svgOpen(170, 'การถ่ายโอนความร้อน 3 แบบ การนำ การพา การแผ่รังสี');
+  s += flame(28, 104) + `<rect class="sv-ma" x="20" y="54" width="84" height="12" rx="4"/>` + arrow(40, 42, 100, 42, 'fo');
+  s += beaker(134, 34, 70, 60, 0.85, 0) + flame(169, 128) + arrow(154, 86, 154, 52, 'fo') + arrow(186, 52, 186, 86, 'lo');
+  s += `<circle class="sv-ma" cx="250" cy="60" r="16"/>` + [40, 60, 80].map(y => line(272, y, 318, y, 'sv-dash')).join('') + arrow(290, 60, 326, 60, 'fo');
+  return s + txt(62, 156, 'การนำ') + txt(169, 156, 'การพา') + txt(286, 156, 'แผ่รังสี') + '</svg>';
+}
+function svgAtmos() {
+  let s = svgOpen(226, 'ชั้นบรรยากาศ 5 ชั้นเรียงจากพื้นโลกขึ้นไป');
+  [['เอกโซสเฟียร์', 'ชั้นนอกสุด'], ['เทอร์โมสเฟียร์', 'ร้อนที่สุด'], ['มีโซสเฟียร์', 'หนาวที่สุด'], ['สตราโตสเฟียร์', 'มีโอโซนมาก'], ['โทรโพสเฟียร์', 'มีเมฆและฝน']].forEach((r, i) => {
+    s += `<rect class="sv-soft" x="8" y="${8 + i * 40}" width="324" height="36" rx="6"/>` + `<text class="sv-in" x="22" y="${32 + i * 40}">${r[0]}</text><text class="sv-in sv-dimt" x="318" y="${32 + i * 40}" text-anchor="end">${r[1]}</text>`;
+  });
+  return s + `<rect class="sv-wood" x="8" y="208" width="324" height="12"/>` + '</svg>';
+}
+const L = {
+  ck: { title: 'เซลเซียสกับเคลวิน', svg: svgCK(), intro: 'สองหน่วยนี้มีขนาดของ 1 องศาเท่ากัน ต่างกันแค่จุดเริ่มนับ จึงบวกหรือลบ 273 อย่างเดียว', formula: M(`${I('T')} = ${I('t')} + 273`), symbols: [[I('T'), 'อุณหภูมิในหน่วยเคลวิน (K)'], [I('t'), 'อุณหภูมิในหน่วยองศาเซลเซียส (°C)']], tip: 'หน่วยเคลวินไม่มีคำว่าองศา และไม่มีค่าติดลบ' },
+  cf: { title: 'เซลเซียสกับฟาเรนไฮต์', svg: svgCF(), intro: 'จากน้ำแข็งละลายถึงน้ำเดือด เซลเซียสแบ่ง 100 ช่อง ฟาเรนไฮต์แบ่ง 180 ช่อง และเริ่มนับที่ 32 จึงต้องคูณและบวก', formula: M(`°F = ${frac(9, 5)} × °C + 32`), symbols: [['9/5', 'มาจาก 180 ÷ 100'], ['32', 'จุดเยือกแข็งของน้ำในหน่วย °F']], tip: 'จาก °C ไป °F คูณก่อนแล้วบวก ขากลับลบ 32 ก่อนแล้วคูณ 5/9' },
+  q: { title: 'ความร้อนที่ทำให้อุณหภูมิเปลี่ยน', svg: svgHeat(), intro: 'ยิ่งของมีมวลมาก หรืออยากให้ร้อนขึ้นมาก ยิ่งต้องใช้ความร้อนมาก สารแต่ละชนิดร้อนยากง่ายต่างกัน บอกด้วยความร้อนจำเพาะ', formula: M(`${I('Q')} = ${I('m')} × ${I('c')} × Δ${I('t')}`),
+    symbols: [[I('Q'), 'ปริมาณความร้อน (แคลอรี cal)'], [I('m'), 'มวล (กรัม g)'], [I('c'), 'ความร้อนจำเพาะ ของน้ำเท่ากับ 1 cal/g·°C'], ['Δ' + I('t'), 'อุณหภูมิที่เปลี่ยนไป คืออุณหภูมิสุดท้าย − เริ่มต้น']], tip: 'Δt คือผลต่างของอุณหภูมิ ไม่ใช่อุณหภูมิสุดท้าย' },
+  l: { title: 'ความร้อนที่ใช้เปลี่ยนสถานะ', svg: svgLatent(), intro: 'ตอนน้ำแข็งกำลังละลายหรือน้ำกำลังเดือด ความร้อนถูกใช้ไปเปลี่ยนสถานะ อุณหภูมิจึงไม่เพิ่ม เรียกความร้อนนี้ว่าความร้อนแฝง', formula: M(`${I('Q')} = ${I('m')} × ${I('L')}`),
+    symbols: [[I('Q'), 'ปริมาณความร้อน (แคลอรี cal)'], [I('m'), 'มวล (กรัม g)'], [I('L'), 'ความร้อนแฝงจำเพาะ (cal/g) น้ำแข็งละลาย 80 น้ำเดือด 540']], tip: 'สูตรนี้ไม่มี Δt เพราะอุณหภูมิไม่เปลี่ยน' },
+  t: { title: 'การถ่ายโอนความร้อน', svg: svgTransfer(), intro: 'ความร้อนเดินทางจากที่ร้อนกว่าไปที่เย็นกว่าเสมอ มี 3 แบบ', formula: M('ร้อนกว่า → เย็นกว่า'), wide: true,
+    symbols: [['การนำความร้อน', 'ส่งต่อผ่านเนื้อวัตถุที่แตะกัน เช่น ช้อนโลหะในน้ำร้อน'], ['การพาความร้อน', 'ของเหลวหรือแก๊สเคลื่อนที่พาความร้อนไป เช่น น้ำเดือดหมุนวน'], ['การแผ่รังสี', 'ไม่ต้องใช้ตัวกลาง เช่น แสงแดดเดินทางผ่านอวกาศ']], tip: 'เมื่ออุณหภูมิเท่ากันแล้ว จะไม่มีการถ่ายโอนความร้อนสุทธิ เรียกว่าสมดุลความร้อน' },
+  a: { title: 'บรรยากาศและลมฟ้าอากาศ', svg: svgAtmos(), intro: 'บรรยากาศแบ่งเป็นชั้นตามการเปลี่ยนแปลงของอุณหภูมิ เราอาศัยอยู่ในชั้นล่างสุด ซึ่งเป็นชั้นที่เกิดเมฆ ฝน และพายุ', formula: M('ความกดอากาศสูง → ความกดอากาศต่ำ = ลม'), wide: true,
+    symbols: [['ความกดอากาศ', 'แรงที่อากาศกดต่อพื้นที่ ยิ่งขึ้นที่สูงยิ่งน้อย'], ['ความชื้น', 'ปริมาณไอน้ำในอากาศ'], ['ลม', 'อากาศที่เคลื่อนจากความกดสูงไปความกดต่ำ']], tip: 'อากาศร้อนลอยขึ้น อากาศเย็นกว่าเคลื่อนเข้ามาแทนที่ จึงเกิดลม' }
+};
+
+g.hCK = rng => {
+  const t = rng.int(-6, 30) * 5 + rng.pick([0, 0, 2, 7]), T = t + 273;
+  const toK = rng.chance(0.5), a = toK ? T : t;
+  return base({ topic: 'เซลเซียสกับเคลวิน', pre: toK ? `${I('T')} =` : `${I('t')} =`, unit: toK ? 'K' : '°C', units: ['K', 'เคลวิน', '°C', 'C', 'องศาเซลเซียส'],
+    ask: toK ? `อุณหภูมิ ${nn(t)} องศาเซลเซียส เท่ากับกี่เคลวิน` : `อุณหภูมิ ${T} เคลวิน เท่ากับกี่องศาเซลเซียส`, eq: board(toK ? `${nn(t)} °C → ? K` : `${T} K → ? °C`), ans: [ri(a)],
+    hints: ['สองหน่วยนี้ต่างกัน 273', toK ? `เอา ${nn(t)} บวก 273` : `เอา ${T} ลบ 273`],
+    steps: [['เลือกสูตร', M(toK ? `${I('T')} = ${I('t')} + 273` : `${I('t')} = ${I('T')} ${MINUS} 273`)], ['แทนค่าและคำนวณ', M(toK ? `${nn(t)} + 273 = ${T}` : `${T} ${MINUS} 273 = ${nn(t)}`)]],
+    verify: x => toK ? eq(rsub(x, ri(273)), ri(t)) : eq(add(x, ri(273)), ri(T)), lesson: L.ck });
+};
+g.hCF = rng => {
+  const c = rng.int(-4, 24) * 5, f = c * 9 / 5 + 32, toF = rng.chance(0.5);
+  return base({ topic: 'เซลเซียสกับฟาเรนไฮต์', pre: 'ตอบ', unit: toF ? '°F' : '°C', units: ['°F', 'F', '°C', 'C'],
+    ask: toF ? `อุณหภูมิ ${nn(c)} องศาเซลเซียส เท่ากับกี่องศาฟาเรนไฮต์` : `อุณหภูมิ ${nn(f)} องศาฟาเรนไฮต์ เท่ากับกี่องศาเซลเซียส`, eq: board(toF ? `${nn(c)} °C → ? °F` : `${nn(f)} °F → ? °C`), ans: [ri(toF ? f : c)],
+    hints: [toF ? 'คูณ 9/5 ก่อน แล้วบวก 32' : 'ลบ 32 ก่อน แล้วคูณ 5/9', toF ? `9/5 × ${nn(c)} = ${nn(c * 9 / 5)}` : `${nn(f)} ${MINUS} 32 = ${nn(f - 32)}`],
+    steps: toF ? [['คูณด้วย 9/5', M(`${frac(9, 5)} × ${E.h.pn(c)} = ${nn(c * 9 / 5)}`)], ['บวก 32', M(`${nn(c * 9 / 5)} + 32 = ${nn(f)}`)]]
+      : [['ลบ 32 ก่อน', M(`${nn(f)} ${MINUS} 32 = ${nn(f - 32)}`)], ['คูณด้วย 5/9', M(`${frac(5, 9)} × ${E.h.pn(f - 32)} = ${nn(c)}`)]],
+    verify: x => toF ? eq(mul(rsub(x, ri(32)), R(5, 9)), ri(c)) : eq(add(mul(x, R(9, 5)), ri(32)), ri(f)), lesson: L.cf });
+};
+const CAL = ['cal', 'แคลอรี'];
+g.hQ = rng => {
+  const m = rng.pick([50, 100, 150, 200, 250, 300, 500]), t1 = rng.int(4, 8) * 5, d = rng.int(2, 10) * 5, t2 = t1 + d, Q = m * d;
+  if (t2 > 95) return null;
+  if (rng.chance(0.65)) return base({ topic: 'ความร้อนกับอุณหภูมิ', pre: `${I('Q')} =`, unit: 'แคลอรี', units: CAL,
+    ask: `ต้มน้ำ ${m} กรัม จาก ${t1} °C ให้ร้อนถึง ${t2} °C ต้องใช้ความร้อนกี่แคลอรี<br>ความร้อนจำเพาะของน้ำ = 1 cal/g·°C`, eq: board(`${m} g , ${t1} → ${t2} °C`), ans: [ri(Q)],
+    hints: ['หาก่อนว่าอุณหภูมิเพิ่มขึ้นกี่องศา แล้วใช้ Q = m × c × Δt', `Δt = ${t2} ${MINUS} ${t1} = ${d}`],
+    steps: [['หาอุณหภูมิที่เปลี่ยนไป', M(`Δ${I('t')} = ${t2} ${MINUS} ${t1} = ${d} °C`)], ['แทนค่าในสูตร', M(`${I('Q')} = ${m} × 1 × ${d}`)], ['คำนวณ', M(`${I('Q')} = ${Q} cal`)]],
+    verify: x => eq(add(div(x, ri(m)), ri(t1)), ri(t2)), lesson: L.q });
+  return base({ topic: 'ความร้อนกับอุณหภูมิ', pre: 'ตอบ', unit: '°C', units: ['°C', 'C', 'องศา'],
+    ask: `ให้ความร้อน ${Q} แคลอรี แก่น้ำ ${m} กรัม ที่ ${t1} °C น้ำจะมีอุณหภูมิสุดท้ายกี่องศาเซลเซียส<br>ความร้อนจำเพาะของน้ำ = 1 cal/g·°C`, eq: board(`${m} g , ${t1} °C + ${Q} cal`), ans: [ri(t2)],
+    hints: ['หา Δt ก่อน แล้วอย่าลืมบวกอุณหภูมิเริ่มต้น', `Δt = ${Q} ÷ ${m} = ${d}`],
+    steps: [['หาอุณหภูมิที่เพิ่มขึ้น', M(`Δ${I('t')} = ${frac(I('Q'), `${I('m')} × ${I('c')}`)} = ${frac(Q, m)} = ${d}`)], ['บวกอุณหภูมิเริ่มต้น', M(`${t1} + ${d} = ${t2} °C`)]],
+    verify: x => eq(mul(rsub(x, ri(t1)), ri(m)), ri(Q)), lesson: L.q });
+};
+g.hL = rng => {
+  const ice = rng.chance(0.6), Lh = ice ? 80 : 540, m = rng.pick([5, 10, 20, 25, 40, 50, 100, 150, 200]), Q = m * Lh;
+  const what = ice ? 'น้ำแข็งที่ 0 °C ละลายเป็นน้ำที่ 0 °C' : 'น้ำที่ 100 °C กลายเป็นไอน้ำที่ 100 °C', gv = `ความร้อนแฝงจำเพาะของการ${ice ? 'หลอมเหลวของน้ำแข็ง' : 'กลายเป็นไอของน้ำ'} = ${Lh} cal/g`;
+  if (rng.chance(0.65)) return base({ topic: 'ความร้อนแฝง', pre: `${I('Q')} =`, unit: 'แคลอรี', units: CAL, ask: `ต้องใช้ความร้อนกี่แคลอรี เพื่อทำให้${what} จำนวน ${m} กรัม<br>${gv}`, eq: board(`${m} g × ${Lh} cal/g`).replace(/×.*(?=<)/, ice ? 'น้ำแข็ง → น้ำ' : 'น้ำ → ไอน้ำ'), ans: [ri(Q)],
+    hints: ['อุณหภูมิไม่เปลี่ยน จึงใช้ Q = m × L', `เอา ${m} คูณ ${Lh}`], steps: [['เลือกสูตร เพราะเป็นการเปลี่ยนสถานะ', M(`${I('Q')} = ${I('m')} × ${I('L')}`)], ['แทนค่าและคำนวณ', M(`${I('Q')} = ${m} × ${Lh} = ${Q} cal`)]],
+    verify: x => eq(div(x, ri(m)), ri(Lh)), lesson: L.l });
+  return base({ topic: 'ความร้อนแฝง', pre: `${I('m')} =`, unit: 'กรัม', units: ['g', 'กรัม'], ask: `ความร้อน ${Q} แคลอรี ทำให้${what} ได้กี่กรัม<br>${gv}`, eq: board(`${Q} cal → ? g`), ans: [ri(m)],
+    hints: ['ใช้ Q = m × L แล้วย้ายข้างเพื่อหา m', `เอา ${Q} หารด้วย ${Lh}`], steps: [['เลือกสูตรและจัดรูป', M(`${I('m')} = ${frac(I('Q'), I('L'))}`)], ['แทนค่าและคำนวณ', M(`${I('m')} = ${frac(Q, Lh)} = ${m} g`)]],
+    verify: x => eq(mul(x, ri(Lh)), ri(Q)), lesson: L.l });
+};
+
+/* ---------- ข้อเลือกตอบ ---------- */
+const BANK_HEAT = [
+  ['จับช้อนโลหะที่แช่ในแก้วน้ำร้อนแล้วรู้สึกร้อนที่ด้าม เป็นการถ่ายโอนความร้อนแบบใด', ['การนำความร้อน', 'การพาความร้อน', 'การแผ่รังสีความร้อน', 'การระเหย'], 'ความร้อนส่งต่อผ่านเนื้อโลหะจากปลายช้อนมาถึงด้าม โดยเนื้อโลหะไม่ได้เคลื่อนที่ไปด้วย'],
+  ['ความร้อนจากดวงอาทิตย์มาถึงโลกได้ด้วยวิธีใด', ['การแผ่รังสีความร้อน', 'การนำความร้อน', 'การพาความร้อน', 'การควบแน่น'], 'อวกาศแทบไม่มีตัวกลาง มีเพียงการแผ่รังสีที่ไม่ต้องใช้ตัวกลาง'],
+  ['ต้มน้ำในหม้อ น้ำร้อนด้านล่างลอยขึ้นและน้ำเย็นด้านบนจมลงมาแทนที่ เป็นการถ่ายโอนความร้อนแบบใด', ['การพาความร้อน', 'การนำความร้อน', 'การแผ่รังสีความร้อน', 'การสะท้อน'], 'น้ำเคลื่อนที่และพาความร้อนไปด้วย จึงเป็นการพาความร้อน'],
+  ['วัสดุใดเหมาะทำด้ามจับกระทะมากที่สุด', ['ไม้', 'ทองแดง', 'อะลูมิเนียม', 'เหล็ก'], 'ไม้เป็นฉนวนความร้อน นำความร้อนได้ไม่ดี ส่วนอีกสามอย่างเป็นโลหะซึ่งนำความร้อนได้ดี'],
+  ['วางแก้วน้ำร้อนในห้องที่เย็นกว่า ปล่อยไว้นานมากจนอุณหภูมิไม่เปลี่ยนอีก ข้อใดถูก', ['น้ำกับอากาศในห้องมีอุณหภูมิเท่ากัน', 'น้ำเย็นกว่าอากาศในห้อง', 'น้ำยังร้อนกว่าอากาศในห้อง', 'น้ำไม่เคยถ่ายโอนความร้อนเลย'], 'เมื่ออุณหภูมิเท่ากันจะเกิดสมดุลความร้อน อุณหภูมิจึงไม่เปลี่ยนอีก'],
+  ['ขณะที่น้ำแข็งกำลังละลายที่ความดันปกติ อุณหภูมิของน้ำแข็งปนน้ำเป็นอย่างไร', ['คงที่ที่ 0 °C', 'เพิ่มขึ้นเรื่อยๆ', 'ลดลงเรื่อยๆ', 'คงที่ที่ 100 °C'], 'ความร้อนถูกใช้ไปในการเปลี่ยนสถานะ อุณหภูมิจึงคงที่จนน้ำแข็งละลายหมด'],
+  ['ทำไมรางรถไฟแบบเดิมจึงเว้นช่องว่างเล็กๆ ระหว่างท่อนราง', ['เผื่อให้เหล็กขยายตัวเมื่อร้อน', 'เพื่อประหยัดเหล็ก', 'เพื่อระบายน้ำฝน', 'เผื่อให้เหล็กหดตัวเมื่อร้อน'], 'โลหะขยายตัวเมื่ออุณหภูมิสูงขึ้น ถ้าไม่มีช่องว่างรางอาจโก่งงอ'],
+  ['ความร้อนถ่ายโอนจากที่ใดไปที่ใดเองตามธรรมชาติ', ['จากที่อุณหภูมิสูงไปที่อุณหภูมิต่ำ', 'จากที่อุณหภูมิต่ำไปที่อุณหภูมิสูง', 'จากของชิ้นเล็กไปของชิ้นใหญ่', 'จากของแข็งไปของเหลวเท่านั้น'], 'ทิศทางขึ้นกับอุณหภูมิ ไม่ขึ้นกับขนาดหรือสถานะของวัตถุ'],
+  ['ใส่เสื้อสีใดกลางแดดจะดูดกลืนรังสีความร้อนได้มากที่สุด เมื่อเนื้อผ้าเหมือนกัน', ['สีดำ', 'สีขาว', 'สีเหลืองอ่อน', 'สีชมพูอ่อน'], 'วัตถุสีเข้มดูดกลืนรังสีได้ดีกว่าสีอ่อน'],
+  ['เมื่อสสารได้รับความร้อนโดยไม่เปลี่ยนสถานะ อนุภาคของสสารเป็นอย่างไร', ['เคลื่อนที่หรือสั่นเร็วขึ้น', 'หยุดเคลื่อนที่', 'มีจำนวนมากขึ้น', 'มีขนาดใหญ่ขึ้น'], 'อุณหภูมิสูงขึ้นแปลว่าอนุภาคมีพลังงานจลน์เฉลี่ยมากขึ้น จำนวนและขนาดของอนุภาคไม่เปลี่ยน']
+];
+const BANK_AIR = [
+  ['เมฆ ฝน และพายุ ส่วนใหญ่เกิดในบรรยากาศชั้นใด', ['โทรโพสเฟียร์', 'สตราโตสเฟียร์', 'มีโซสเฟียร์', 'เทอร์โมสเฟียร์'], 'ชั้นล่างสุดมีไอน้ำเกือบทั้งหมด จึงเกิดลมฟ้าอากาศต่างๆ'],
+  ['โอโซนที่ช่วยดูดกลืนรังสีอัลตราไวโอเลตอยู่หนาแน่นในบรรยากาศชั้นใด', ['สตราโตสเฟียร์', 'โทรโพสเฟียร์', 'มีโซสเฟียร์', 'เอกโซสเฟียร์'], 'ชั้นโอโซนอยู่ในสตราโตสเฟียร์'],
+  ['แก๊สใดมีมากที่สุดในอากาศแห้ง', ['ไนโตรเจน', 'ออกซิเจน', 'คาร์บอนไดออกไซด์', 'อาร์กอน'], 'ไนโตรเจนมีประมาณร้อยละ 78 ส่วนออกซิเจนประมาณร้อยละ 21'],
+  ['ลมเกิดจากอากาศเคลื่อนที่จากบริเวณใดไปบริเวณใด', ['ความกดอากาศสูงไปความกดอากาศต่ำ', 'ความกดอากาศต่ำไปความกดอากาศสูง', 'ที่ร้อนกว่าไปที่เย็นกว่าเสมอ', 'ทะเลไปแผ่นดินเสมอ'], 'อากาศเคลื่อนจากที่ที่มีความกดอากาศสูงกว่าไปที่ต่ำกว่า'],
+  ['ยิ่งขึ้นไปบนภูเขาสูง ความกดอากาศเป็นอย่างไร', ['ลดลง', 'เพิ่มขึ้น', 'เท่าเดิม', 'เพิ่มขึ้นแล้วคงที่'], 'ที่สูงมีอากาศอยู่เหนือเราน้อยลง น้ำหนักของอากาศที่กดลงมาจึงน้อยลง'],
+  ['ตอนกลางวันริมทะเล ลมพัดจากทะเลเข้าหาฝั่ง เพราะอะไร', ['พื้นดินร้อนเร็วกว่าน้ำ อากาศเหนือพื้นดินจึงลอยขึ้น', 'น้ำทะเลร้อนเร็วกว่าพื้นดิน', 'พื้นดินและน้ำร้อนเท่ากัน', 'คลื่นดันอากาศเข้าฝั่ง'], 'อากาศร้อนเหนือพื้นดินลอยขึ้น อากาศที่เย็นกว่าจากทะเลจึงเข้ามาแทนที่ เรียกว่าลมทะเล'],
+  ['เครื่องมือใดใช้วัดความกดอากาศ', ['บารอมิเตอร์', 'เทอร์โมมิเตอร์', 'ไฮกรอมิเตอร์', 'แอนนิโมมิเตอร์'], 'เทอร์โมมิเตอร์วัดอุณหภูมิ ไฮกรอมิเตอร์วัดความชื้น แอนนิโมมิเตอร์วัดอัตราเร็วลม'],
+  ['เครื่องมือใดใช้วัดความชื้นของอากาศ', ['ไฮกรอมิเตอร์', 'บารอมิเตอร์', 'แอนนิโมมิเตอร์', 'เทอร์โมมิเตอร์'], 'บารอมิเตอร์วัดความกดอากาศ แอนนิโมมิเตอร์วัดอัตราเร็วลม'],
+  ['หยดน้ำที่เกาะข้างแก้วน้ำเย็นมาจากไหน', ['ไอน้ำในอากาศควบแน่น', 'น้ำซึมออกมาจากแก้ว', 'แก้วละลาย', 'น้ำแข็งระเหยออกมา'], 'ไอน้ำในอากาศเมื่อเจอผิวแก้วเย็นจะควบแน่นเป็นหยดน้ำ'],
+  ['ตากผ้าวันใดแห้งช้าที่สุด เมื่ออุณหภูมิและลมเท่ากัน', ['วันที่ความชื้นสัมพัทธ์ 90%', 'วันที่ความชื้นสัมพัทธ์ 30%', 'วันที่ความชื้นสัมพัทธ์ 50%', 'วันที่ความชื้นสัมพัทธ์ 60%'], 'อากาศที่มีไอน้ำเกือบเต็มแล้วรับไอน้ำเพิ่มได้น้อย น้ำในผ้าจึงระเหยช้า'],
+  ['แก๊สใดเป็นแก๊สเรือนกระจกที่เพิ่มขึ้นมากจากการเผาน้ำมันและถ่านหิน', ['คาร์บอนไดออกไซด์', 'ไนโตรเจน', 'ออกซิเจน', 'อาร์กอน'], 'การเผาเชื้อเพลิงฟอสซิลปล่อยคาร์บอนไดออกไซด์ ซึ่งดูดกลืนและคายรังสีความร้อน'],
+  ['พายุหมุนเขตร้อนได้พลังงานหลักมาจากที่ใด', ['น้ำทะเลที่อุ่น', 'ภูเขาสูง', 'ทะเลทราย', 'น้ำแข็งขั้วโลก'], 'ไอน้ำจากทะเลอุ่นควบแน่นแล้วคายความร้อน พายุจึงอ่อนกำลังลงเมื่อขึ้นฝั่ง']
+];
+E.sciTest = { BANK_HEAT, BANK_AIR };
+const choose = (bank, topic, lesson) => rng => {
+  const [ask, ch, why] = rng.pick(bank), order = rng.shuffle([0, 1, 2, 3]), k = order.indexOf(0) + 1;
+  return { kind: 'choice', search: false, topic, pre: '', ask, eq: '', key: ask, choices: order.map(i => ch[i]), why, ans: [ri(k)],
+    hints: ['เปิดการ์ดความรู้ด้านบน แล้วหาคำที่เกี่ยวกับโจทย์', 'ลองตัดข้อที่ผิดแน่ๆ ออกก่อน แล้วเทียบข้อที่เหลือ'], steps: [[why, '']], verify: x => eq(x, ri(k)), lesson };
+};
+g.hBankH = choose(BANK_HEAT, 'การถ่ายโอนความร้อน', L.t);
+g.hBankA = choose(BANK_AIR, 'บรรยากาศ', L.a);
+})(globalThis);
+
 /* pools.js
    จัดโจทย์รายชั้น ม.1–ม.6 และสร้างชุดโจทย์ 5 ข้อจากรหัสชุด (ชั้น-วันที่-ลำดับชุด)
    รหัสเดียวกันได้โจทย์ชุดเดิมเสมอ ไม่ว่าเปิดที่เครื่องไหน */
@@ -1435,8 +2133,40 @@ const GRADES = {
   5: { name: 'ม.5', level: 'high', blurb: 'เอกซ์โพเนนเชียล ลอการิทึม' },
   6: { name: 'ม.6', level: 'high', blurb: 'ลอการิทึมขั้นสูง สมการติดราก' },
   7: { name: 'เครื่องกล', long: 'เครื่องกลอย่างง่าย (ฟิสิกส์)', level: 'low', total: 6,
-       blurb: 'ชุดพิเศษปูพื้นฟิสิกส์ 6 ข้อ สกรู ลิ่ม ล้อและเพลา พื้นเอียง รอก คาน มีการ์ดความรู้และภาพประกอบทุกข้อ' }
+       blurb: 'ชุดพิเศษปูพื้นฟิสิกส์ 6 ข้อ สกรู ลิ่ม ล้อและเพลา พื้นเอียง รอก คาน มีการ์ดความรู้และภาพประกอบทุกข้อ' },
+  8: { name: 'ม.4 เคมี: โมล', long: 'เคมี: โมล', level: 'high', total: 6, blurb: 'มวลต่อโมล กรัม จำนวนอนุภาค ปริมาตรแก๊ส 6 ข้อ มีการ์ดความรู้ทุกข้อ' },
+  9: { name: 'ม.4 เคมี: สารละลาย', long: 'เคมี: สารละลาย + ปริมาณสัมพันธ์', level: 'high', total: 6, blurb: 'ความเข้มข้น การเจือจาง และการคำนวณจากสมการเคมี 6 ข้อ ควรทำชุดโมลให้คล่องก่อน' },
+  10: { name: 'ม.1 โจทย์ปัญหา', long: 'คณิต: อัตราส่วน ร้อยละ โจทย์ปัญหา', level: 'low', total: 6, blurb: 'อัตราส่วน ร้อยละ กำไรขาดทุน โจทย์ปัญหาสมการ อัตราเร็ว 6 ข้อ มีการ์ดความรู้ทุกข้อ' },
+  11: { name: 'ม.4 คณิตเพิ่มเติม', long: 'คณิตเพิ่มเติม: ฟังก์ชัน ลอการิทึม', level: 'high', total: 6, blurb: 'ค่าของฟังก์ชัน ฟังก์ชันประกอบ ฟังก์ชันผกผัน เอกซ์โพเนนเชียล ลอการิทึม 6 ข้อ' },
+  12: { name: 'ม.1 วิทย์', long: 'วิทย์: ความร้อนและบรรยากาศ', level: 'low', total: 6, blurb: 'อุณหภูมิ ความร้อน ความร้อนแฝง และบรรยากาศ 6 ข้อ เป็นคำนวณ 4 ข้อ เลือกตอบ 2 ข้อ' },
+  13: { name: 'ม.1 สอบคละคณิต', long: 'สอบคละคณิต 10 ข้อ', level: 'low', total: 10, exam: true, blurb: 'คละสมการ เลขยกกำลัง อัตราส่วน ร้อยละ และโจทย์ปัญหา 10 ข้อ ไม่มีคำใบ้และการ์ดความรู้ก่อนตอบ เหมือนตอนสอบจริง' }
 };
+
+/* ชุดวิชา: ข้อละ 1 แม่แบบ เรียงตามลำดับนี้ (ง่ายไปยาก) */
+const TRACKS = {
+  8: ['cMolar', 'cGtoN', 'cNtoG', 'cPart', 'cVol', 'cTwo'],
+  9: ['cPct', 'cConc', 'cDil', 'cRatio', 'cMM', 'cMV'],
+  10: ['rProp', 'rShare', 'rPct', 'rProfit', 'rWord', 'rSpeed'],
+  11: ['fVal', 'fComp', 'fInv', 'fExp', 'fLogV', 'fLogE'],
+  12: ['hCK', 'hCF', 'hQ', 'hL', 'hBankH', 'hBankA']
+};
+const trackEntry = bid => P(bid, r => g[bid](r));
+function makeTrackSet(grade, dateStr, setNo) {
+  const code = `${grade}-${dateStr}-${setNo}`, rng = E.makeRng(code);
+  let entries;
+  if (grade === 13) {
+    const p = POOLS[1], used = new Set();
+    const one = t => { const e = rng.shuffle(p[t]).find(x => !used.has(x.bid)); used.add(e.bid); return e; };
+    entries = rng.shuffle([one('E'), one('E'), one('M'), one('H')].concat(TRACKS[10].map(trackEntry)));
+  } else entries = TRACKS[grade].map(trackEntry);
+  const qs = entries.map(e => {
+    const q = makeQuestion(rng, e);
+    if (!q) throw new Error('สร้างโจทย์ไม่สำเร็จ ' + code + ' ' + e.bid);
+    q.bid = e.bid; q.tier = 'B'; q.src = e;
+    return q;
+  });
+  return { code, grade, level: GRADES[grade].level, exam: !!GRADES[grade].exam, questions: qs };
+}
 
 /* ชุดพิเศษ: เครื่องกลอย่างง่าย 6 ชนิด ข้อละ 1 ชนิด ระดับพื้นฐาน */
 const MACHINES = [['mScrew', 'screw'], ['mWedge', 'wedge'], ['mWheel', 'wheel'], ['mIncline', 'incline'], ['mPulley', 'pulley'], ['mLever', 'lever']];
@@ -1464,6 +2194,7 @@ function makeQuestion(rng, entry) {
 /* tiers: ง่าย 2, ปานกลาง 2, ท้าทาย 1 */
 function makeSet(grade, dateStr, setNo) {
   if (grade === 7) return makeMachineSet(dateStr, setNo);
+  if (grade > 7) return makeTrackSet(grade, dateStr, setNo);
   const code = `${grade}-${dateStr}-${setNo}`;
   const rng = E.makeRng(code);
   const plan = ['E', 'E', 'M', 'M', 'H'];
@@ -1492,7 +2223,8 @@ function makeSet(grade, dateStr, setNo) {
    คืนค่า null ถ้าหาแม่แบบไม่เจอ */
 function makeSimilar(grade, q, seed) {
   let entry = null;
-  if (grade === 7) {
+  if (q.src) entry = q.src;
+  else if (grade === 7) {
     const m = MACHINES.find(x => x[1] === q.bid);
     if (m) entry = { f: r => g[m[0]](r) };
   } else {
@@ -1504,7 +2236,7 @@ function makeSimilar(grade, q, seed) {
     const cand = makeQuestion(rng, entry);
     // ต้องต่างทั้งโจทย์และคำตอบ ไม่เช่นนั้นเด็กลอกคำตอบจากวิธีทำของข้อเดิมมาตอบได้
     const sameAns = cand && cand.ans.length === q.ans.length && cand.ans.every(a => q.ans.some(b => E.eq(a, b)));
-    if (cand && cand.eq !== q.eq && !sameAns) { cand.bid = q.bid; cand.tier = q.tier; return cand; }
+    if (cand && (cand.key ? cand.key !== q.key : cand.eq !== q.eq && !sameAns)) { cand.bid = q.bid; cand.tier = q.tier; return cand; }
   }
   return null;
 }
@@ -1523,14 +2255,22 @@ const $ = s => document.querySelector(s);
 const KEY = 'eqpractice.v1';
 
 /* ---------- ค่าที่ปรับได้ ---------- */
-const FAST_SEC = { def: 20, 7: 30 };   // เวลาเฉลี่ยต่อข้อ (วินาที) ที่ต่ำกว่านี้ใบคะแนนจะขึ้นป้ายเตือน "ทำเร็วผิดปกติ"
-const PASS_AT = { def: 4, 7: 5 };      // คะแนนขั้นต่ำที่ถือว่าผ่าน (ชุด 5 ข้อ ต้องได้ 4, ชุดเครื่องกล 6 ข้อ ต้องได้ 5)
+const FAST_SEC = { def: 20, 7: 30, 8: 30, 9: 30, 10: 30, 11: 30 };   // เวลาเฉลี่ยต่อข้อ (วินาที) ที่ต่ำกว่านี้ใบคะแนนจะขึ้นป้ายเตือน "ทำเร็วผิดปกติ"
+const PASS_AT = { def: 4, 7: 5, 8: 5, 9: 5, 10: 5, 11: 5, 12: 5, 13: 8 };      // คะแนนขั้นต่ำที่ถือว่าผ่าน (ชุด 5 ข้อ ต้องได้ 4, ชุดเครื่องกล 6 ข้อ ต้องได้ 5)
 const PRAC_TRIES = 3;                  // ตอบข้อฝึกผิดกี่ครั้งแล้วเปลี่ยนโจทย์ฝึกใหม่
+/* ตารางวิชาประจำวัน: เรียง อาทิตย์ จันทร์ อังคาร พุธ พฤหัส ศุกร์ เสาร์  (0 = วันอิสระ เลือกชุดใดก็ได้)
+   เลขคือรหัสชุด: 1–6 สมการ ม.1–ม.6, 7 เครื่องกล, 8 โมล, 9 สารละลาย, 10 โจทย์ปัญหา, 11 คณิตเพิ่มเติม, 12 วิทย์ ม.1, 13 สอบคละ */
+const WEEK = {
+  1: [0, 12, 10, 7, 12, 13, 1],     // ม.1
+  4: [0, 8, 11, 9, 7, 8, 4]         // ม.4
+};
+const MORE = { 1: [1, 10, 12, 13, 7], 4: [4, 11, 8, 9, 7] };   // ชุดที่เลือกทำเพิ่มได้หลังทำวิชาประจำวันเสร็จ
+const UNLOCK_SETS = 2;               // ยังไม่ผ่านเกณฑ์ แต่ทำวิชาประจำวันครบกี่ชุดแล้วจึงปลดล็อกชุดอื่น
 const fastSec = g => FAST_SEC[g] || FAST_SEC.def;
 const passAt = g => PASS_AT[g] || PASS_AT.def;
 
 /* ---------- ที่เก็บข้อมูล ---------- */
-const DEF = () => ({ name: '', grade: 1, current: null, last: null, history: [] });
+const DEF = () => ({ name: '', track: 0, since: '', grade: 1, current: null, last: null, history: [] });
 let DB = DEF(), storageOK = true;
 try { const s = localStorage.getItem(KEY); if (s) DB = Object.assign(DEF(), JSON.parse(s)); } catch (e) { storageOK = false; }
 function persist() {
@@ -1549,7 +2289,7 @@ const thShort = d => `${d.getDate()} ${MONTHS[d.getMonth()]} ${String(d.getFullY
 const hm = d => `${pad(d.getHours())}:${pad(d.getMinutes())} น.`;
 const dur = ms => { const s = Math.max(0, Math.round(ms / 1000)), m = Math.floor(s / 60); return m ? `${m} นาที ${s % 60} วินาที` : `${s} วินาที`; };
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const parseCode = code => { const m = /^([1-7])-(\d{8})-(\d{1,3})$/.exec(code || ''); return m ? { grade: +m[1], date: m[2], no: +m[3] } : null; };
+const parseCode = code => { const m = /^([1-9]|1[0-3])-(\d{8})-(\d{1,3})$/.exec(code || ''); return m ? { grade: +m[1], date: m[2], no: +m[3] } : null; };
 const dateOfCode = p => new Date(+p.date.slice(0, 4), +p.date.slice(4, 6) - 1, +p.date.slice(6, 8));
 
 /* ---------- สถานะชั่วคราว ---------- */
@@ -1562,6 +2302,20 @@ function getSet(c) {
     setCache = EQ.makeSet(p.grade, p.date, p.no);
   }
   return setCache;
+}
+/* ---------- วิชาประจำวัน ---------- */
+const parentMode = () => location.hash === '#parent';        // ผู้ปกครองเปิดลิงก์ที่ลงท้าย #parent จะเปิดได้ทุกชุด
+const dailyOf = (track, d) => (WEEK[track] ? WEEK[track][d.getDay()] : 0);
+const setsOf = (grade, day) => DB.history.filter(h => { const p = parseCode(h.code); return p && p.grade === grade && p.date === day && ymd(new Date(h.finishedAt)) === day; });
+function dailyDone(d) {
+  const g = dailyOf(DB.track, d), l = g ? setsOf(g, ymd(d)) : [];
+  return !!g && (l.some(h => h.pass) || l.length >= UNLOCK_SETS);
+}
+function canStart(grade) {
+  if (parentMode()) return true;
+  if (!WEEK[DB.track]) return false;
+  const now = new Date(), g = dailyOf(DB.track, now);
+  return !g || g === grade || dailyDone(now);
 }
 function nextNo(grade) {
   const day = ymd(new Date());
@@ -1620,6 +2374,7 @@ function toast(msg) {
 /* ---------- เริ่ม/จบชุด ---------- */
 function startSet(code) {
   const p = parseCode(code);
+  if (!canStart(p.grade)) { S.error = 'ทำวิชาประจำวันให้เสร็จก่อน แล้วจึงเลือกชุดอื่นได้'; S.view = 'home'; render(); return; }
   try { setCache = EQ.makeSet(p.grade, p.date, p.no); } catch (e) { S.error = 'สร้างชุดโจทย์ไม่สำเร็จ ลองกดอีกครั้ง'; render(); return; }
   DB.current = { code, grade: p.grade, startedAt: Date.now(), activeMs: 0, qi: 0, total: setCache.questions.length, inputs: {}, res: {}, open: {}, qms: {}, prac: {} };
   DB.grade = p.grade;
@@ -1639,7 +2394,10 @@ function finish() {
   const avgMs = msList.reduce((a, b) => a + b, 0) / msList.length;
   const thr = fastSec(c.grade), need = passAt(c.grade);
   const fast = avgMs / 1000 < thr, pass = score >= need;
+  const dd = dateOfCode(parseCode(c.code)), dg = dailyOf(DB.track, dd), dayOk = parseCode(c.code).date === ymd(new Date(finishedAt));
+  const kind = parentMode() ? 'โหมดผู้ปกครอง' : !dg ? 'วันอิสระ เลือกเอง' : dg !== c.grade ? `ชุดเสริม (วิชาวัน${DAYS[dd.getDay()]}คือ ${EQ.GRADES[dg].name})` : `วิชาประจำวัน${DAYS[dd.getDay()]}${dayOk ? '' : ' (ส่งช้า)'}`;
   DB.last = {
+    track: DB.track, kind, daily: !parentMode() && dg === c.grade && dayOk,
     code: c.code, grade: c.grade, name: DB.name, startedAt: c.startedAt, finishedAt,
     activeMs: c.activeMs, marks, firsts, score, total: set.questions.length,
     topics: Array.from(new Set(set.questions.map(q => q.topic))),
@@ -1669,19 +2427,42 @@ function homeHTML() {
         : `<button class="btn quiet" data-act="discard">ทิ้งชุดนี้และเริ่มใหม่</button>`}
     </section>`;
   } else {
-    const n = nextNo(DB.grade);
-    const grid = g => `<button type="button" class="gbtn" data-act="grade" data-v="${g}" aria-pressed="${DB.grade === g}">${G[g].long || G[g].name}</button>`;
-    main = `<section class="panel">
-      <div class="group"><label class="label" for="name">ชื่อเล่น</label>
-        <input class="text" id="name" type="text" autocomplete="off" maxlength="30" placeholder="พิมพ์ชื่อเล่นของหนู" value="${esc(DB.name)}"></div>
-      <div class="group"><h2>มัธยมต้น</h2><div class="grades">${[1, 2, 3].map(grid).join('')}</div></div>
-      <div class="group"><h2>มัธยมปลาย</h2><div class="grades">${[4, 5, 6].map(grid).join('')}</div></div>
-      <div class="group"><h2>ชุดพิเศษ</h2><div class="grades one">${grid(7)}</div></div>
-      <p class="blurb">${G[DB.grade].name}: ${G[DB.grade].blurb}</p>
-      ${DB.grade === 7 ? '<p class="blurb">ชุดนี้ไม่ใช่เนื้อหาของชั้นใดชั้นหนึ่ง ใช้ปูพื้นให้คุ้นกับสูตรและภาพของเครื่องกล ทุกข้อมีการ์ดความรู้ให้อ่านก่อนทำ</p>' : ''}
-      <button class="btn primary big" data-act="start">${n === 1 ? `เริ่มทำชุดวันนี้ ${G[DB.grade].name}` : `ทำชุดเพิ่ม · ชุดที่ ${n} ของวันนี้`}</button>
-      ${S.error ? `<p class="warn">${esc(S.error)}</p>` : ''}
-    </section>`;
+    const now = new Date(), par = parentMode(), err = S.error ? `<p class="warn">${esc(S.error)}</p>` : '';
+    const nameBox = `<div class="group"><label class="label" for="name">ชื่อเล่น</label>
+        <input class="text" id="name" type="text" autocomplete="off" maxlength="30" placeholder="พิมพ์ชื่อเล่นของหนู" value="${esc(DB.name)}"></div>`;
+    const grid = g => `<button type="button" class="gbtn" data-act="grade" data-v="${g}" aria-pressed="${DB.grade === g}">${G[g].long || 'สมการ ' + G[g].name}</button>`;
+    const picker = list => {
+      if (!list.includes(DB.grade)) DB.grade = list[0];
+      const n = nextNo(DB.grade);
+      return `<div class="grades one">${list.map(grid).join('')}</div>
+        <p class="blurb">${G[DB.grade].blurb}</p>
+        <button class="btn primary big start" data-act="start">${n === 1 ? 'เริ่มทำ' : `ชุดที่ ${n} ของวันนี้`} · ${G[DB.grade].name}</button>`;
+    };
+    if (par) {
+      main = `<section class="panel"><p class="eyebrow">โหมดผู้ปกครอง เปิดได้ทุกชุด</p>${nameBox}${picker([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13])}${err}</section>`;
+    } else if (!WEEK[DB.track]) {
+      main = `<section class="panel">${nameBox}
+        <div class="group"><h2>หนูเรียนชั้นไหน</h2><div class="grades two">${[1, 4].map(t => `<button type="button" class="gbtn" data-act="track" data-v="${t}">ม.${t}</button>`).join('')}</div></div>${err}</section>`;
+    } else {
+      const dg = dailyOf(DB.track, now), done = dailyDone(now), n = dg ? nextNo(dg) : 0;
+      const mon = new Date(now); mon.setDate(now.getDate() - (now.getDay() + 6) % 7);
+      const week = [0, 1, 2, 3, 4, 5, 6].map(k => {
+        const d = new Date(mon); d.setDate(mon.getDate() + k);
+        const w = dailyOf(DB.track, d), isT = ymd(d) === ymd(now), past = ymd(d) < ymd(now) && ymd(d) >= DB.since, ok = dailyDone(d);
+        return `<li class="${isT ? 'today' : ''}"><span>${DAYS[d.getDay()]}</span><b>${w ? G[w].long || 'สมการ ' + G[w].name : 'เลือกเอง'}</b><em class="${ok ? 'ok' : past && w ? 'miss' : ''}">${ok ? '✓ เสร็จ' : isT ? 'วันนี้' : past && w ? 'ไม่ได้ทำ' : ''}</em></li>`;
+      }).join('');
+      main = `<section class="panel">${nameBox}
+        ${dg ? `<div class="today-card ${done ? 'done' : ''}"><p class="eyebrow">วิชาวัน${DAYS[now.getDay()]} · ม.${DB.track}</p>
+          <p class="rtitle">${G[dg].long || 'สมการ ' + G[dg].name}</p><p class="small">${G[dg].blurb}</p>
+          ${done ? '<p class="fb ok">✓ ทำวิชาประจำวันเสร็จแล้ว เลือกทำชุดเพิ่มได้ด้านล่าง</p>'
+            : `<button class="btn primary big" data-act="daily">${n === 1 ? 'เริ่มทำวิชาวันนี้' : `ยังไม่ผ่าน ทำชุดที่ ${n}`}</button>`}</div>`
+          : `<p class="eyebrow">วัน${DAYS[now.getDay()]}เป็นวันอิสระ เลือกวิชาที่อยากทำ</p>`}
+        ${!dg || done ? `<div class="group"><h2>${dg ? 'ทำชุดเพิ่ม' : 'เลือกวิชา'}</h2>${picker(MORE[DB.track])}</div>`
+          : `<p class="note lock">🔒 ชุดอื่นจะเปิดเมื่อผ่านวิชาวันนี้ (หรือทำครบ ${UNLOCK_SETS} ชุดแล้ว)</p>`}
+        ${err}</section>
+        <details><summary>ตารางวิชาสัปดาห์นี้</summary><div class="inner"><ul class="week">${week}</ul>
+          <button class="linkbtn" data-act="track" data-v="0">เปลี่ยนชั้นเรียน</button></div></details>`;
+    }
   }
   const last = DB.last
     ? `<button class="btn" data-act="last">ดูใบคะแนนล่าสุด · ${G[DB.last.grade].name} · ${DB.last.score}/${DB.last.total}${DB.last.pass === false ? ' · ไม่ผ่าน' : ''}${DB.last.fast ? ' · ⚠ ทำเร็ว' : ''}</button>` : '';
@@ -1689,7 +2470,7 @@ function homeHTML() {
     ? `<details><summary>ประวัติที่ผ่านมา (${DB.history.length})</summary><div class="inner"><ul class="hist">${
       DB.history.slice(0, 12).map(h => `<li><span>${thShort(new Date(h.finishedAt))} · ${G[h.grade].name}</span><b>${h.score}/${h.total}${h.pass === false ? ' ไม่ผ่าน' : ''}${h.fast ? ' ⚠' : ''}</b></li>`).join('')
     }</ul></div></details>` : '';
-  const codeBox = c ? '' : `<details><summary>เปิดชุดโจทย์จากรหัส</summary><div class="inner">
+  const codeBox = c || !(parentMode() || (WEEK[DB.track] && (!dailyOf(DB.track, today) || dailyDone(today)))) ? '' : `<details><summary>เปิดชุดโจทย์จากรหัส</summary><div class="inner">
       <p class="small">ใส่รหัสที่อยู่ท้ายใบคะแนน เช่น 2-20261025-1 จะได้โจทย์ชุดเดียวกับที่เด็กทำ</p>
       <form id="codeForm" class="row"><input class="text" id="code" type="text" autocomplete="off" placeholder="รหัสชุดโจทย์" style="flex:1 1 180px"><button class="btn" type="submit">เปิดชุดนี้</button></form>
       ${S.codeMsg ? `<p class="warn">${esc(S.codeMsg)}</p>` : ''}</div></details>`;
@@ -1706,10 +2487,13 @@ const KEYS = (() => {
     key(v, names[v] || v, v === 'del' || v === '-' || v === '/' ? 'fn' : '')).join('') +
     '<button type="button" class="key fn" data-act="clear" aria-label="ล้างคำตอบ">ล้าง</button>';
 })();
-const boardOf = q => q.kind === 'machine' ? `<div class="board fig">${q.eq}</div>` : `<div class="board"><div class="eq">${q.eq}</div></div>`;
+const boardOf = q => q.choices ? '' : q.kind === 'machine' ? `<div class="board fig">${q.eq}</div>` : `<div class="board"><div class="eq">${q.eq}</div></div>`;
 const stepsOf = q => `<ol class="steps">${q.steps.map(s => `<li><p>${s[0]}</p>${s[1] || ''}</li>`).join('')}</ol>
-  <p class="final">คำตอบ <span class="m">${q.pre} ${EQ.ansHtml(q)}</span>${q.unit ? ' ' + q.unit : ''}</p>`;
+  <p class="final">คำตอบ <span class="${q.choices ? '' : 'm'}">${q.pre === 'ตอบ' ? '' : q.pre} ${EQ.ansHtml(q)}</span>${q.unit ? ' ' + q.unit : ''}</p>`;
 function inputBlock(q, val) {
+  if (q.choices) return `<form id="form" autocomplete="off"></form>
+    <div class="choices" role="group" aria-label="ตัวเลือก">${q.choices.map((t, k) => `<button type="button" class="choice" data-act="choose" data-v="${k + 1}" aria-pressed="${String(val) === String(k + 1)}"><b>${'กขคง'[k]}</b><span>${t}</span></button>`).join('')}</div>
+    <button type="submit" form="form" class="btn primary big">ตรวจคำตอบ</button>`;
   const multi = q.ans.length > 1;
   return `<form id="form" autocomplete="off">
       <div class="field"><label for="ans">${q.pre}</label>
@@ -1732,15 +2516,16 @@ function quizHTML() {
   const hs = q.hints || [q.hint];
   const hl = typeof open.hint === 'number' ? open.hint : (open.hint ? 1 : 0);
   let lessonHTML = '';
-  if (q.lesson) {
-    const Ls = q.lesson, lopen = open.learn !== false;
+  const exam = set.exam && !res;                         // ชุดสอบ: ซ่อนการ์ดความรู้และคำใบ้จนกว่าจะตอบ
+  if (q.lesson && !exam) {
+    const Ls = q.lesson, lopen = set.exam ? open.learn === true : open.learn !== false;
     lessonHTML = `<section class="card lesson">
       <div class="meta"><span class="no">การ์ดความรู้ · ${Ls.title}</span>
         <button class="btn sm" data-act="learn" aria-expanded="${lopen}">${lopen ? 'ซ่อน' : 'เปิดดูอีกครั้ง'}</button></div>
       ${lopen ? `<div class="board fig">${Ls.svg}</div>
         <p class="intro">${Ls.intro}</p>
-        <div class="board fm">${Ls.formula}</div>
-        <dl class="syms">${Ls.symbols.map(s => `<div><dt class="m">${s[0]}</dt><dd>${s[1]}</dd></div>`).join('')}</dl>
+        <div class="board fm${/[ก-๙]/.test(Ls.formula) ? ' th' : ''}">${Ls.formula}</div>
+        <dl class="syms${Ls.wide ? ' wide' : ''}">${Ls.symbols.map(s => `<div><dt class="m">${s[0]}</dt><dd>${s[1]}</dd></div>`).join('')}</dl>
         <div class="box"><p>${Ls.tip}</p></div>
         <button class="btn primary big" data-act="learn-done">เข้าใจแล้ว ไปทำโจทย์</button>` : ''}
     </section>`;
@@ -1759,11 +2544,11 @@ function quizHTML() {
       ${boardOf(q)}
       ${inputBlock(q, c.inputs[i] || '')}
       <div class="fb ${fb ? fb.t : ''}" role="status">${fb ? esc(fb.m) : ''}</div>
-      <div class="row">
+      ${exam ? '' : `<div class="row">
         <button class="btn" data-act="hint" aria-expanded="${hl > 0}">${hintLabel(hl, hs.length)}</button>
         <button class="btn" data-act="sol" disabled>วิธีทำ (ดูได้หลังตรวจ)</button>
       </div>
-      ${hintBoxes(q, hl)}
+      ${hintBoxes(q, hl)}`}
     </section>`;
   } else if (res.ok) {
     mainCard = `<section class="card" id="prob">
@@ -1780,7 +2565,7 @@ function quizHTML() {
       <p class="ask">${q.ask}</p>
       ${boardOf(q)}
       <div class="fb bad" role="status">ตอบผิดในครั้งแรก ไม่ได้คะแนนข้อนี้</div>
-      ${practicing ? '<p class="note strong">อ่านวิธีทำด้านล่าง แล้วทำข้อฝึกที่อยู่ถัดลงไป ตัวเลขใหม่ ต้องตอบถูกจึงไปข้อต่อไปได้</p>' : '<div class="fb ok">ทำข้อฝึกผ่านแล้ว</div>'}
+      ${practicing ? '<p class="note strong">อ่านวิธีทำด้านล่าง แล้วทำข้อฝึกที่อยู่ถัดลงไป เป็นโจทย์ใหม่ ต้องตอบถูกจึงไปข้อต่อไปได้</p>' : '<div class="fb ok">ทำข้อฝึกผ่านแล้ว</div>'}
       ${stepsOf(q)}
     </section>`;
   }
@@ -1797,7 +2582,7 @@ function quizHTML() {
       <div class="fb ${pfb ? pfb.t : ''}" role="status">${pfb ? esc(pfb.m) : ''}</div>
       <div class="row">
         <button class="btn" data-act="phint" aria-expanded="${pl > 0}">${hintLabel(pl, phs.length)}</button>
-        <button class="btn" data-act="psol" aria-expanded="${!!prac.open.sol}" ${canSol ? '' : 'disabled'}>${canSol ? (prac.open.sol ? 'ซ่อนวิธีทำ' : 'ดูวิธีทำ') : 'วิธีทำ (ดูได้หลังตอบผิด 1 ครั้ง)'}</button>
+        ${pq.choices ? '' : `<button class="btn" data-act="psol" aria-expanded="${!!prac.open.sol}" ${canSol ? '' : 'disabled'}>${canSol ? (prac.open.sol ? 'ซ่อนวิธีทำ' : 'ดูวิธีทำ') : 'วิธีทำ (ดูได้หลังตอบผิด 1 ครั้ง)'}</button>`}
       </div>
       ${hintBoxes(pq, pl)}
       ${canSol && prac.open.sol ? stepsOf(pq) : ''}
@@ -1807,7 +2592,7 @@ function quizHTML() {
   const lockMsg = practicing ? '<p class="note strong">ทำข้อฝึกให้ถูกก่อน จึงไปข้อถัดไปได้</p>' : '';
   return `<div class="topbar">
       <button class="btn quiet" data-act="home">‹ หน้าแรก</button>
-      <div class="mid">${G[c.grade].name} · ข้อ ${i + 1} จาก ${N}</div>
+      <div class="mid">${G[c.grade].name} · ${i + 1}/${N}</div>
       <button class="btn" data-act="save">บันทึก</button>
     </div>
     <div class="dots" role="group" aria-label="เลือกข้อ">${dots}</div>
@@ -1843,8 +2628,8 @@ function resultHTML() {
     review = set ? `<div class="review">${set.questions.map((q, i) => {
       const ok = L.marks[i];
       return `<div class="rv ${ok ? '' : 'miss'}"><header><span>ข้อ ${i + 1} · ${q.topic}</span><span class="tag ${ok ? 'ok' : 'miss'}">${ok ? 'ถูก' : 'ผิด'}</span></header>
-        <div class="eqs">${q.eq}</div>
-        <div class="ans"><span>คำตอบของหนูครั้งแรก: <b>${esc(L.firsts[i] || '-')}</b></span><span>คำตอบที่ถูก: <span class="m">${EQ.ansHtml(q)}</span></span></div>
+        ${q.choices ? `<p class="ask">${q.ask}</p>` : `<div class="eqs">${q.eq}</div>`}
+        <div class="ans"><span>คำตอบของหนูครั้งแรก: <b>${esc((q.choices && q.choices[+L.firsts[i] - 1]) || L.firsts[i] || '-')}</b></span><span>คำตอบที่ถูก: <span class="${q.choices ? '' : 'm'}">${EQ.ansHtml(q)}</span>${q.unit ? ' ' + q.unit : ''}</span></div>
         ${ok ? '' : `<ol class="steps">${q.steps.map(s => `<li><p>${s[0]}</p>${s[1] || ''}</li>`).join('')}</ol>`}</div>`;
     }).join('')}</div>` : '<p class="warn">เปิดทบทวนไม่ได้</p>';
   }
@@ -1853,11 +2638,12 @@ function resultHTML() {
       <div class="sheet-head"><span>ใบคะแนน · ห้องฝึกสมการ</span><span>${thShort(fi)}</span></div>
       ${alertHTML}
       <div class="sheet-body">
-        <div class="who"><div class="grade-badge${L.grade === 7 ? ' long' : ''}">${G[L.grade].name}</div>
+        <div class="who${L.grade >= 7 ? ' long' : ''}"><div class="grade-badge${L.grade >= 7 ? ' long' : ''}">${G[L.grade].name}</div>
           <input class="name-input" id="rname" type="text" maxlength="30" placeholder="พิมพ์ชื่อเล่นตรงนี้" aria-label="ชื่อเล่น" value="${esc(L.name || '')}"></div>
         <div class="score-row"><div class="score-big">${L.score}<small> / ${L.total}</small></div><span>คะแนน</span></div>
         ${verdict}
-        <div class="marks">${marks}</div>
+        ${L.kind ? `<div class="kind ${L.daily ? 'ok' : ''}">${L.track ? `ม.${L.track} · ` : ''}${esc(L.kind)}</div>` : ''}
+        <div class="marks${L.total > 6 ? ' many' : ''}">${marks}</div>
         <dl class="facts" style="margin:0">
           <div><dt>วันที่</dt><dd>${thLong(fi)}</dd></div>
           <div><dt>เริ่ม</dt><dd>${sameDay ? '' : thShort(st) + ' '}${hm(st)}</dd></div>
@@ -1869,7 +2655,7 @@ function resultHTML() {
       </div>
     </div>
     <p class="small">แคปหน้าจอส่วนใบคะแนนนี้ส่งให้คุณครูหรือผู้ปกครองได้เลย</p>
-    <div class="row"><button class="btn" data-act="review">${S.reviewOpen ? 'ซ่อนการทบทวน' : 'ทบทวนโจทย์และวิธีทำ'}</button><button class="btn primary" data-act="again">${L.pass === false ? 'ทำชุดใหม่' : 'ทำชุดเพิ่ม'} (ชุดที่ ${n})</button></div>
+    <div class="row"><button class="btn" data-act="review">${S.reviewOpen ? 'ซ่อนการทบทวน' : 'ทบทวนโจทย์และวิธีทำ'}</button>${canStart(L.grade) ? `<button class="btn primary" data-act="again">${L.pass === false ? 'ทำชุดใหม่' : 'ทำชุดเพิ่ม'} (ชุดที่ ${n})</button>` : ''}</div>
     ${review}
     <button class="btn quiet" data-act="home">‹ กลับหน้าแรก</button>`;
 }
@@ -1900,9 +2686,9 @@ function check() {
   const raw = practicing ? (p.input || '') : (c.inputs[i] || '');
   const j = EQ.judge(target, raw);
   let fb;
-  if (j.state === 'empty') fb = { t: 'info', m: 'พิมพ์คำตอบก่อน แล้วค่อยกดตรวจ' };
+  if (j.state === 'empty') fb = { t: 'info', m: target.choices ? 'เลือกคำตอบก่อน แล้วค่อยกดตรวจ' : 'พิมพ์คำตอบก่อน แล้วค่อยกดตรวจ' };
   else if (j.state === 'invalid') fb = { t: 'info', m: 'ใส่เป็นตัวเลขหรือเศษส่วน เช่น 3/4 หรือ -2' };
-  else if (j.state === 'count') fb = { t: 'info', m: `ข้อนี้มี ${j.n} คำตอบ ใส่ให้ครบ คั่นด้วยเครื่องหมาย ,` };
+  else if (j.state === 'count') fb = { t: 'info', m: j.n === 1 ? 'ข้อนี้มีคำตอบเดียว' : `ข้อนี้มี ${j.n} คำตอบ ใส่ให้ครบ คั่นด้วยเครื่องหมาย ,` };
   else if (!practicing) {
     // ตอบครั้งแรก: นับคะแนนจากตรงนี้ครั้งเดียว และเก็บเวลาที่ใช้ก่อนตอบข้อนี้
     c.res[i] = { ok: j.state === 'ok', first: raw, ms: (c.qms && c.qms[i]) || 0 };
@@ -1913,6 +2699,10 @@ function check() {
     S.fbp[i] = { t: 'ok', m: 'ถูกต้อง ผ่านข้อฝึกแล้ว ไปข้อถัดไปได้' };
   } else {
     p.tries++;
+    if (target.choices) {                               // ข้อเลือกตอบ: ผิดแล้วเปลี่ยนข้อทันที ไม่ให้ไล่กดทีละตัวเลือก
+      p.n++; p.tries = 0; p.input = ''; p.open = {};
+      S.fbp[i] = { t: 'bad', m: `ยังไม่ถูก ข้อเมื่อกี้ตอบว่า "${EQ.ansHtml(target)}" เพราะ${target.why} ลองข้อใหม่นี้` };
+    } else
     if (p.tries >= PRAC_TRIES) {
       p.n++; p.tries = 0; p.input = ''; p.open = {};
       S.fbp[i] = { t: 'bad', m: `ยังไม่ถูกครบ ${PRAC_TRIES} ครั้ง เปลี่ยนโจทย์ฝึกใหม่ให้ ลองอ่านวิธีทำของข้อที่ผิดอีกครั้ง` };
@@ -1933,6 +2723,8 @@ document.addEventListener('click', e => {
   if (c) flushTick();
   switch (act) {
     case 'grade': DB.grade = +v; persist(); render(); break;
+    case 'track': DB.track = +v; if (!DB.since) DB.since = ymd(new Date()); S.error = ''; persist(); render(); break;
+    case 'daily': { const g = dailyOf(DB.track, new Date()); if (g) startSet(`${g}-${ymd(new Date())}-${nextNo(g)}`); break; }
     case 'start': startSet(`${DB.grade}-${ymd(new Date())}-${nextNo(DB.grade)}`); break;
     case 'resume': S.view = 'quiz'; tickStart = Date.now(); render(); break;
     case 'discard': S.confirmDiscard = true; render(); break;
@@ -1955,6 +2747,9 @@ document.addEventListener('click', e => {
       else { val = val.slice(0, a) + v + val.slice(z); pos = a + 1; }
       inp.value = val; setInput(c, val); inp.focus({ preventScroll: true }); inp.setSelectionRange(pos, pos); saveSoon(); break;
     }
+    case 'choose': {
+      const y = window.scrollY; setInput(c, v); save(false); render(); window.scrollTo(0, y); break;
+    }
     case 'clear': { const inp = $('#ans'); if (inp) { inp.value = ''; setInput(c, ''); inp.focus({ preventScroll: true }); saveSoon(); } break; }
     case 'syskb': S.sysKb = !S.sysKb; render(); break;
     case 'hint': {
@@ -1971,7 +2766,7 @@ document.addEventListener('click', e => {
       const p = c.prac && c.prac[c.qi]; if (!p || p.tries < 1) break;
       p.open.sol = !p.open.sol; save(false); render(); break;
     }
-    case 'learn': { const o = c.open[c.qi] = c.open[c.qi] || {}; o.learn = o.learn === false; save(false); render(); break; }
+    case 'learn': { const o = c.open[c.qi] = c.open[c.qi] || {}; o.learn = getSet(c).exam ? o.learn !== true : o.learn === false; save(false); render(); break; }
     case 'learn-done': {
       const o = c.open[c.qi] = c.open[c.qi] || {}; o.learn = false; save(false); render();
       const t = $('#prob'); if (t && t.scrollIntoView) t.scrollIntoView({ block: 'start' });
@@ -2003,6 +2798,8 @@ document.addEventListener('visibilitychange', () => {
   else if (S.view === 'quiz' && DB.current) tickStart = Date.now();
 });
 window.addEventListener('pagehide', () => { flushTick(); persist(); });
+
+window.addEventListener('hashchange', () => { if (S.view === 'home') render(); });
 
 /* เปิดหน้าเว็บ: ถ้ามีชุดที่ค้างอยู่ ให้แสดงการ์ด "ทำต่อ" ที่หน้าแรก */
 render();
